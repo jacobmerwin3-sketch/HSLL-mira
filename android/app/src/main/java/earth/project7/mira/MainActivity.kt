@@ -24,7 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.health.connect.client.permission.PermissionController
+import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.lifecycleScope
 import earth.project7.mira.data.GeminiNanoAnalyzer
 import earth.project7.mira.data.HealthConnectReader
