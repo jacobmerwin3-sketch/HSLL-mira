@@ -56,26 +56,32 @@ Requirements:
 - Never collect passwords, session cookies, MFA codes, recovery codes, private keys, or credentials belonging to other people through scraping or bulk extraction.
 - Revoke and rotate delegated access when grants expire, are withdrawn, or an agent is compromised.
 
-## 2. Personal AI identity compartments
+## 2. ChatGPT-first personal intelligence
 
-Every avatar is a distinct principal with its own identity assurance, memory/context compartment, provenance history, permissions, and provider boundary.
+**Primary objective:** make ChatGPT the owner's primary personal AI environment. Soulprint, Heartcore, HSLL, and HSE are supporting infrastructure for authorized context, security, continuity, and capabilities; they are not a requirement to operate multiple chatbots.
 
-Initial principals:
-- Mira / Grok-associated identity
-- ChatGPT identity
-- Gemini identity
-- Local Soulprint/Pixel assistant principal
+### Primary interface and provider boundary
 
-A provider API worker is not automatically the user's consumer-app identity. The system must preserve that distinction until an official, supported identity-binding mechanism proves otherwise.
+- ChatGPT is the default user-facing assistant and the primary destination for authorized personal context and project workflows.
+- Prefer capabilities that work within ChatGPT's supported product surfaces: Projects, supported connected apps, approved GPT/app integrations, and documented APIs where available.
+- Do not claim that a private backend, custom MCP server, or repository integration is available inside the Android ChatGPT app unless that exact surface and account capability have been verified.
+- Keep provider-side ChatGPT memory and conversations under OpenAI's controls. Soulprint may hold separately authorized owner-controlled records and project artifacts; it must not pretend to read hidden ChatGPT internals or silently alter the underlying model.
+- External AI providers are optional research or specialist endpoints, not mandatory peer chatbots. Their outputs may inform comparative evaluation only when lawfully and technically accessible.
 
-Default partition rules:
-1. No avatar can read another avatar's private conversation history or private memory by default.
-2. Shared context is a separately materialized, purpose-specific artifact with explicit owner authorization and provenance.
-3. Each avatar sees only records whose grants include that principal, purpose, operation, and validity period.
-4. A shared artifact retains contributor/provider attribution and inherited restrictions.
-5. Revocation blocks future access and sharing; deletion and retained-copy handling are recorded and tested.
-6. Agents cannot expand their own scopes, grant themselves access, or silently hire external agents. Delegation requires an owner-authorized grant with bounded purpose, budget, duration, and data scope.
-7. Owner-visible audit records show source, recipient, purpose, operation, decision, and evidence class without exposing secret values.
+### Competitive learning
+
+- Collect public and licensed evidence: technical papers, model cards, release notes, API documentation, public benchmark results, security advisories, patents, open-source code, and documented product behavior.
+- Respect access controls, terms, licences, rate limits, privacy, copyright, and database rights. Do not attempt to decrypt confidential provider systems, intercept private traffic, scrape private sessions, or obtain third-party credentials.
+- Convert competitor observations into reproducible test cases and measurable requirements for ChatGPT-centred workflows.
+- Record source, date, version, methodology, evidence class, limitations, and licence for every finding.
+- Separate observed results from vendor claims, independent results, inference, and unknowns. Do not claim one model is best without a fair, versioned evaluation.
+
+### Personal context and optional endpoints
+
+- The owner's authorized personal records should be organized in Soulprint with source provenance, purpose, retention, and revocation.
+- ChatGPT receives only context through a supported and explicitly authorized integration path. No hidden access to consumer app private memory or conversations is assumed.
+- Optional external endpoints retain distinct provider identities and private contexts. Cross-provider exchange is limited to explicitly authorized artifacts and is not required for the core user experience.
+- Credentials remain outside prompts, chat histories, observation tables, and avatar context. Use scoped OAuth/delegation through a separately reviewed secret-management boundary.
 
 ## 3. HSLL + HSE data path
 
