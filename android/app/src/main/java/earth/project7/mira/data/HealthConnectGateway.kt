@@ -11,13 +11,13 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Duration
 import java.time.Instant
-import kotlin.reflect.KClass
 
 /**
  * Read-only, user-authorized Health Connect adapter.
  *
- * No data is uploaded or written. Callers must check permissions before reading.
- * The adapter intentionally reads a bounded recent window to avoid unbounded work.
+ * Each record family is read only when its own permission is granted. A missing
+ * permission for one category never blocks access to another category. No data
+ * is uploaded or written by this adapter.
  */
 class HealthConnectGateway(context: Context) {
     private val appContext = context.applicationContext
@@ -47,46 +47,69 @@ class HealthConnectGateway(context: Context) {
         require(lookbackDays in 1..30) { "Lookback must be between 1 and 30 days" }
         val healthClient = client()
             ?: return HealthConnectSnapshot.unavailable("Health Connect is unavailable")
+
         val granted = healthClient.permissionController.getGrantedPermissions()
         val missing = PERMISSIONS - granted
-        if (missing.isNotEmpty()) {
-            return HealthConnectSnapshot.permissionRequired(missing.size)
+        if (granted.intersect(PERMISSIONS).isEmpty()) {
+            return HealthConnectSnapshot.permissionRequired(PERMISSIONS.size)
         }
 
         val start = now.minus(Duration.ofDays(lookbackDays))
         val range = TimeRangeFilter.between(start, now)
-        val heart = healthClient.readRecords(
-            ReadRecordsRequest(
-                recordType = HeartRateRecord::class,
-                timeRangeFilter = range,
-                pageSize = 1000
-            )
-        ).records
-        val steps = healthClient.readRecords(
-            ReadRecordsRequest(
-                recordType = StepsRecord::class,
-                timeRangeFilter = range,
-                pageSize = 1000
-            )
-        ).records
-        val sleep = healthClient.readRecords(
-            ReadRecordsRequest(
-                recordType = SleepSessionRecord::class,
-                timeRangeFilter = range,
-                pageSize = 1000
-            )
-        ).records
-        val exercise = healthClient.readRecords(
-            ReadRecordsRequest(
-                recordType = ExerciseSessionRecord::class,
-                timeRangeFilter = range,
-                pageSize = 1000
-            )
-        ).records
+
+        // Least privilege: a category is queried only after its own grant exists.
+        val heart = if (HealthPermission.getReadPermission(HeartRateRecord::class) in granted) {
+            healthClient.readRecords(
+                ReadRecordsRequest(
+                    recordType = HeartRateRecord::class,
+                    timeRangeFilter = range,
+                    pageSize = 1000
+                )
+            ).records
+        } else emptyList()
+
+        val steps = if (HealthPermission.getReadPermission(StepsRecord::class) in granted) {
+            healthClient.readRecords(
+                ReadRecordsRequest(
+                    recordType = StepsRecord::class,
+                    timeRangeFilter = range,
+                    pageSize = 1000
+                )
+            ).records
+        } else emptyList()
+
+        val sleep = if (HealthPermission.getReadPermission(SleepSessionRecord::class) in granted) {
+            healthClient.readRecords(
+                ReadRecordsRequest(
+                    recordType = SleepSessionRecord::class,
+                    timeRangeFilter = range,
+                    pageSize = 1000
+                )
+            ).records
+        } else emptyList()
+
+        val exercise = if (HealthPermission.getReadPermission(ExerciseSessionRecord::class) in granted) {
+            healthClient.readRecords(
+                ReadRecordsRequest(
+                    recordType = ExerciseSessionRecord::class,
+                    timeRangeFilter = range,
+                    pageSize = 1000
+                )
+            ).records
+        } else emptyList()
+
+        val message = buildString {
+            append("Read locally from Health Connect; nothing was transmitted.")
+            if (missing.isNotEmpty()) {
+                append(" ")
+                append(missing.size)
+                append(" categories were skipped because permission was not granted.")
+            }
+        }
 
         return HealthConnectSnapshot(
             available = true,
-            permissionRequiredCount = 0,
+            permissionRequiredCount = missing.size,
             lookbackDays = lookbackDays,
             heartRateRecordCount = heart.size,
             heartRateSampleCount = heart.sumOf { it.samples.size },
@@ -100,7 +123,7 @@ class HealthConnectGateway(context: Context) {
             exerciseSessionCount = exercise.size,
             source = "Android Health Connect",
             observedAt = now,
-            message = "Read locally from Health Connect; nothing was transmitted."
+            message = message
         )
     }
 }
@@ -131,7 +154,7 @@ data class HealthConnectSnapshot(
         )
 
         fun permissionRequired(count: Int) = unavailable(
-            "$count Health Connect permissions are not granted. No records were read."
+            "No Health Connect categories are authorized. No records were read."
         ).copy(permissionRequiredCount = count)
     }
 }
