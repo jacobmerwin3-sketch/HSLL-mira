@@ -20,17 +20,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import earth.project7.mira.data.GeminiNanoAnalyzer
 import earth.project7.mira.data.PixelTelemetryCollector
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private lateinit var telemetry: PixelTelemetryCollector
+    private val geminiOutput = mutableStateOf("Gemini Nano has not been checked.")
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { telemetry.start() }
+    ) {
+        telemetry.stop()
+        telemetry.start()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,7 +51,9 @@ class MainActivity : ComponentActivity() {
                 digital = telemetry.digital,
                 energy = telemetry.energy,
                 sensors = telemetry.availableSensors,
-                onGrantPermissions = { requestSensorPermissions() }
+                geminiOutput = geminiOutput.value,
+                onGrantPermissions = { requestSensorPermissions() },
+                onAnalyzeWithGemini = { analyzeWithGeminiNano() }
             )
         }
     }
@@ -72,6 +83,26 @@ class MainActivity : ComponentActivity() {
             permissionLauncher.launch(required.toTypedArray())
         }
     }
+
+    private fun analyzeWithGeminiNano() {
+        lifecycleScope.launch {
+            geminiOutput.value = "Checking on-device Gemini Nano availability…"
+            val snapshot = buildString {
+                appendLine("BIO: ${telemetry.bio.toMap()}")
+                appendLine("ENVIO: ${telemetry.envio.toMap()}")
+                appendLine("DIGITAL: ${telemetry.digital.toMap()}")
+                appendLine("ENERGY: ${telemetry.energy.toMap()}")
+                appendLine("Available hardware sensors: ${telemetry.availableSensors.toList()}")
+            }
+            geminiOutput.value = withContext(Dispatchers.IO) {
+                try {
+                    GeminiNanoAnalyzer.analyze(snapshot)
+                } catch (error: Exception) {
+                    "Gemini Nano error: ${error.message ?: error.javaClass.simpleName}"
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -81,7 +112,9 @@ private fun EarthMirrorApp(
     digital: Map<String, String>,
     energy: Map<String, String>,
     sensors: List<String>,
-    onGrantPermissions: () -> Unit
+    geminiOutput: String,
+    onGrantPermissions: () -> Unit,
+    onAnalyzeWithGemini: () -> Unit
 ) {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -105,8 +138,18 @@ private fun EarthMirrorApp(
                         sensors.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                     }
                 }
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Pixel AI · Gemini Nano", style = MaterialTheme.typography.titleMedium)
+                        Text("Run a local measurement-quality review on the current four-domain snapshot.")
+                        Button(onClick = onAnalyzeWithGemini, modifier = Modifier.fillMaxWidth()) {
+                            Text("Analyze readings with Gemini Nano")
+                        }
+                        Text(geminiOutput, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 Text(
-                    "Collection is local and foreground-only. No personal readings are persisted or transmitted. " +
+                    "Collection and Gemini Nano analysis run locally in the foreground. No personal readings are persisted or transmitted. " +
                         "Unavailable hardware and denied permissions remain unavailable; no values are fabricated.",
                     style = MaterialTheme.typography.bodySmall
                 )
