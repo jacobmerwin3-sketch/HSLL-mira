@@ -9,7 +9,7 @@ import com.google.mlkit.genai.prompt.generateContentRequest
  * Observations are filtered by HSE consent before any prompt is constructed.
  */
 class GeminiNanoAdapter {
-    private val model by lazy { Generation.getClient() }
+    private var model: com.google.mlkit.genai.prompt.GenerativeModel? = null
 
     suspend fun interpret(
         observations: List<HsllObservation>,
@@ -42,12 +42,14 @@ class GeminiNanoAdapter {
             "measurements. State uncertainty and source limitations. Purpose: " + purpose +
             "\nAuthorized observations:\n" + context +
             "\nExplain patterns and data quality; do not invent sensor readings."
-        val response = model.generateContent(generateContentRequest(TextPart(prompt)))
+        val activeModel = model ?: Generation.getClient().also { model = it }
+        val response = activeModel.generateContent(generateContentRequest(TextPart(prompt)))
         return response.candidates.firstOrNull()?.text
             ?: "Gemini Nano returned no text candidate."
     }
 
     fun close() {
-        model.close()
+        model?.close()
+        model = null
     }
 }
