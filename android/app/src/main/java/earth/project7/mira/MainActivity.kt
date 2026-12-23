@@ -55,13 +55,13 @@ private fun EarthMirrorApp() {
         contract = PermissionController.createRequestPermissionResultContract()
     ) { grantedPermissions ->
         scope.launch {
-            if (grantedPermissions.containsAll(HealthConnectGateway.PERMISSIONS)) {
-                healthStatus = "Permissions granted. Reading the last seven days on this device…"
+            if (grantedPermissions.intersect(HealthConnectGateway.PERMISSIONS).isNotEmpty()) {
+                healthStatus = "Reading only the categories you authorized…"
                 snapshot = gateway.readRecentSnapshot()
                 healthStatus = snapshot?.message ?: "No summary returned."
             } else {
                 snapshot = null
-                healthStatus = "Access not granted for every selected category. No records were read."
+                healthStatus = "No Health Connect access was granted. No records were read."
             }
         }
     }
@@ -111,7 +111,7 @@ private fun EarthMirrorApp() {
 
                 Text("Heartcore · Pixel data bridge", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Read-only Health Connect access for heart rate, steps, sleep and exercise. Nothing is written to Health Connect or uploaded from this screen.",
+                    "Read-only Health Connect access. Each category is independently permissioned; denying sleep does not block heart-rate or step data. Nothing is uploaded from this screen.",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 PixelLivePulseCard()
@@ -124,8 +124,8 @@ private fun EarthMirrorApp() {
                         } else {
                             scope.launch {
                                 val granted = gateway.grantedPermissions()
-                                if (granted.containsAll(HealthConnectGateway.PERMISSIONS)) {
-                                    healthStatus = "Reading the last seven days on this device…"
+                                if (granted.intersect(HealthConnectGateway.PERMISSIONS).isNotEmpty()) {
+                                    healthStatus = "Reading only the categories you authorized…"
                                     snapshot = gateway.readRecentSnapshot()
                                     healthStatus = snapshot?.message ?: "No summary returned."
                                 } else {
@@ -136,7 +136,7 @@ private fun EarthMirrorApp() {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Connect Health Connect · read only")
+                    Text("Choose Health Connect permissions")
                 }
                 Text(healthStatus, style = MaterialTheme.typography.bodySmall)
                 snapshot?.let { data ->
@@ -153,6 +153,7 @@ private fun EarthMirrorApp() {
                             Text("Step total: ${data.stepsTotal}")
                             Text("Sleep sessions: ${data.sleepSessionCount} · ${data.sleepMinutes} minutes")
                             Text("Exercise sessions: ${data.exerciseSessionCount}")
+                            Text("Categories not authorized: ${data.permissionRequiredCount}")
                             Text("Source: ${data.source}")
                             Text("Observed: ${data.observedAt}")
                         }
