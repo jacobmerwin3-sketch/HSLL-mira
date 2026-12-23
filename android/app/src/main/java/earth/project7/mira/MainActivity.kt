@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import earth.project7.mira.data.SourceRegistry
+import earth.project7.mira.domain.AgentPrincipalRegistry
+import earth.project7.mira.domain.PrincipalKind
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,6 +30,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun EarthMirrorApp() {
+    val principals = AgentPrincipalRegistry.current()
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -38,19 +41,44 @@ private fun EarthMirrorApp() {
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text("Earth Mirror", style = MaterialTheme.typography.headlineLarge)
-                Text("Project 7 · Personal environment", style = MaterialTheme.typography.titleMedium)
+                Text("Project 7 · Personal sovereignty", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Live device data is not enabled. This dashboard reports verified connection states only.",
+                    "Your personal twin is designed to remain under your authority. No provider receives its full context by default.",
                     style = MaterialTheme.typography.bodyMedium
                 )
+
+                Text("AI identities", style = MaterialTheme.typography.titleLarge)
+                principals.filter { it.kind == PrincipalKind.AI_AGENT }.forEach { principal ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(principal.displayName, style = MaterialTheme.typography.titleMedium)
+                                Text("· ${principal.connection.name}")
+                            }
+                            Text(
+                                "Provider: ${principal.provider} · Identity: ${principal.assurance.name}",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            Text(principal.detail, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                "Private context sharing: disabled by default",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+                }
 
                 Text("Data sources", style = MaterialTheme.typography.titleLarge)
                 SourceRegistry.current().forEach { source ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -67,12 +95,11 @@ private fun EarthMirrorApp() {
 
                 Text("HSLL / HSE", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Native HSLL broker and HSE-7 reference components exist in the bridge repository. " +
-                        "The broker is not deployed; Android-to-broker transport is not connected.",
+                    "Native bridge components exist, but the broker is not deployed and Android-to-broker transport is not connected.",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "Privacy boundary: no personal health data is collected or transmitted by this build.",
+                    "Privacy boundary: this build does not collect or transmit personal health data.",
                     style = MaterialTheme.typography.labelMedium
                 )
             }
