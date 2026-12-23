@@ -45,7 +45,8 @@ class GeminiNanoAdapter {
             "\nAuthorized observations:\n" + context +
             "\nExplain patterns and data quality; do not invent sensor readings."
         val activeModel = model ?: Generation.getClient().also { model = it }
-        val response = activeModel.generateContent(generateContentRequest(TextPart(prompt)))
+        // The Prompt API's TextPart overload requires the configuration lambda.
+        val response = activeModel.generateContent(generateContentRequest(TextPart(prompt)) {})
         return response.candidates.firstOrNull()?.text
             ?: "Gemini Nano returned no text candidate."
     }
