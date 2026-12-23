@@ -95,9 +95,16 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 29 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED
         ) required += Manifest.permission.ACTIVITY_RECOGNITION
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED) {
-            required += Manifest.permission.BODY_SENSORS
+
+        val heartRatePermission = if (Build.VERSION.SDK_INT >= 36) {
+            HEALTH_READ_HEART_RATE
+        } else {
+            Manifest.permission.BODY_SENSORS
         }
+        if (ContextCompat.checkSelfPermission(this, heartRatePermission) != PackageManager.PERMISSION_GRANTED) {
+            required += heartRatePermission
+        }
+
         if (required.isEmpty()) {
             telemetry.stop()
             telemetry.start()
@@ -178,6 +185,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private companion object {
+        const val HEALTH_READ_HEART_RATE = "android.permission.health.READ_HEART_RATE"
     }
 }
 
