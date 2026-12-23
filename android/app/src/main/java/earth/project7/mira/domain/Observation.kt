@@ -43,7 +43,7 @@ data class Observation(
     init {
         require(id.isNotBlank()) { "Observation id must not be blank" }
         require(metric.isNotBlank()) { "Metric must not be blank" }
-        require(!receivedAt.isBefore(observedAt)) { "Received time cannot precede observed time" }
+        require(!receivedAt.isBefore(observedAt)) { "Received time cannot precede observation time" }
         when (state) {
             SourceState.CONNECTED -> require(value != null) {
                 "A connected observation must contain a value"
@@ -55,7 +55,7 @@ data class Observation(
             SourceState.NOT_CONFIGURED -> require(value == null) {
                 "Unavailable observations must not contain a value"
             }
-            SourceState.STALE -> Unit // A stale value may be retained, but must be labeled stale.
+            SourceState.STALE -> Unit
         }
     }
 }
