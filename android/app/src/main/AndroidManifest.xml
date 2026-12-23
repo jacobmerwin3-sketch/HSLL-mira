@@ -33,6 +33,13 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+        <service
+            android:name=".PixelMediaTelemetryService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <activity
+            android:name=".PixelMediaConsentActivity"
+            android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
