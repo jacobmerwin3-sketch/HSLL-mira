@@ -130,7 +130,13 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
         }
         val label = event.sensor.name
         val observed = "${value} (SI/native sensor units)"
-        val capturedAt = Instant.now().toString()
+        // SensorEvent.timestamp is monotonic time since boot. Convert it to a
+        // wall-clock estimate while retaining the raw monotonic timestamp.
+        val ageNanos = (SystemClock.elapsedRealtimeNanos() - event.timestamp).coerceAtLeast(0L)
+        val capturedAt = Instant.ofEpochMilli(
+            System.currentTimeMillis() - ageNanos / 1_000_000L
+        ).toString()
+        digital["last_sensor_event_elapsed_ns"] = event.timestamp.toString()
         when (event.sensor.type) {
             Sensor.TYPE_HEART_RATE -> bio["heart_rate_bpm"] = String.format(Locale.US, "%.1f bpm", v[0])
             Sensor.TYPE_STEP_COUNTER -> bio["steps_since_reboot"] = String.format(Locale.US, "%.0f steps", v[0])
