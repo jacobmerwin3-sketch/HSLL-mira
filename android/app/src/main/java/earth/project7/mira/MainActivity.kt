@@ -1,6 +1,7 @@
 package earth.project7.mira
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -228,6 +229,9 @@ private fun EarthMirrorApp(
             ) {
                 Text("Heartcore Soulprint", style = MaterialTheme.typography.headlineLarge)
                 Text("Pixel personal data plane · foreground-first collection", style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = { startActivity(Intent(this@MainActivity, PixelMediaConsentActivity::class.java)) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Open camera + microphone consent controls")
+                }
                 if (telemetryActive) {
                     Button(onClick = onStopTelemetry, modifier = Modifier.fillMaxWidth()) {
                         Text("Stop local Pixel telemetry")
