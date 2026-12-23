@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import earth.project7.mira.data.CameraPulseCapture
+import earth.project7.mira.data.HeartcorePulseChannel
 import earth.project7.mira.data.PulseEstimate
 
 @Composable
@@ -48,12 +49,16 @@ fun PixelLivePulseCard() {
                 context = context,
                 owner = owner,
                 previewView = preview!!,
-                onEstimate = { estimate = it },
+                onEstimate = {
+                    estimate = it
+                    HeartcorePulseChannel.publish(it)
+                },
                 onStatus = { status = it }
             )
         }
         onDispose {
             CameraPulseCapture.stop()
+            if (!active) HeartcorePulseChannel.clear()
         }
     }
 
@@ -74,6 +79,7 @@ fun PixelLivePulseCard() {
                 Text("${it.bpm} BPM", style = MaterialTheme.typography.headlineMedium)
                 Text("Signal confidence: ${(it.confidence * 100).toInt()}% · ${it.sampleCount} frames")
                 Text("Measured: ${it.measuredAtEpochMs}")
+                Text("Published to the local Heartcore pulse channel.")
             }
             Text(status, style = MaterialTheme.typography.bodySmall)
             Button(
