@@ -80,7 +80,10 @@ class PixelMediaConsentActivity : ComponentActivity() {
                             Text("Take one local camera observation")
                         }
                         Text(cameraResult.value)
-                        Text("No raw media leaves this device. Stop is also available from the persistent Android notification.")
+                        Button(onClick = { shareAuthorizedSnapshot() }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Share selected HSLL summary with ChatGPT")
+                        }
+                        Text("Sharing is manual and sends only the displayed scalar summary, never raw media. No data is sent until you tap Share and choose an app.")
                     }
                 }
             }
@@ -124,6 +127,22 @@ class PixelMediaConsentActivity : ComponentActivity() {
     private fun stopAudioService() {
         startService(Intent(this, PixelMediaTelemetryService::class.java).setAction(PixelMediaTelemetryService.ACTION_STOP))
         status.value = "Microphone stop requested."
+    }
+
+    private fun shareAuthorizedSnapshot() {
+        val prefs = getSharedPreferences(PixelMediaTelemetryService.PREFS, MODE_PRIVATE)
+        val db = prefs.getFloat(PixelMediaTelemetryService.KEY_DBFS, Float.NaN)
+        val capturedAt = prefs.getLong(PixelMediaTelemetryService.KEY_CAPTURED_AT, 0L)
+        val audioSummary = if (db.isNaN() || capturedAt == 0L) "Audio level: unavailable"
+            else "Audio level: ${"%.1f".format(db)} dBFS (sample age ${(System.currentTimeMillis() - capturedAt) / 1000}s)"
+        val summary = "HSLL / Heartcore Soulprint — user-authorized local snapshot\n" +
+            audioSummary + "\n" + cameraResult.value +
+            "\nRaw audio/video was not included. This summary was shared by the user."
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, summary)
+        }
+        startActivity(Intent.createChooser(send, "Share HSLL snapshot"))
     }
 
     private fun calculateBrightness(bitmap: Bitmap): Double {
