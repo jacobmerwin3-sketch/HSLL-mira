@@ -33,7 +33,9 @@ class GeminiNanoAdapter {
                 "source_type=" + item.sourceType,
                 "observed_at_ms=" + item.observedAtEpochMs,
                 "kind=" + item.kind.name.lowercase(),
-                "confidence=" + (item.confidence?.toString() ?: "unknown")
+                "provenance_label=" + item.provenanceLabel,
+                "confidence=" + (item.confidence?.toString() ?: "unknown"),
+                "uncertainty=" + (item.uncertainty?.toString() ?: "unknown")
             ).joinToString(", ")
         }
         val prompt =
