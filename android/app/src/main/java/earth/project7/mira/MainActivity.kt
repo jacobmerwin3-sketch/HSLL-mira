@@ -32,6 +32,7 @@ import earth.project7.mira.data.SourceRegistry
 import earth.project7.mira.domain.AgentPrincipalRegistry
 import earth.project7.mira.domain.PrincipalKind
 import earth.project7.mira.ui.PixelLivePulseCard
+import earth.project7.mira.ui.GeminiNanoPulseCard
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -114,6 +115,7 @@ private fun EarthMirrorApp() {
                     style = MaterialTheme.typography.bodyMedium
                 )
                 PixelLivePulseCard()
+                GeminiNanoPulseCard()
                 Button(
                     onClick = {
                         if (!HealthConnectGateway.isAvailable(context)) {
