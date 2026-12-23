@@ -18,7 +18,9 @@ class HseAesGcmCipher(
 ) {
     init {
         require(key.algorithm.equals("AES", ignoreCase = true)) { "HSE requires an AES key." }
-        require(key.encoded?.size == 32) { "HSE requires a 256-bit AES key." }
+        // Android Keystore keys are intentionally non-exportable (encoded == null).
+        // Key provisioning must create AES-256 keys; validate exportable test/software keys here.
+        key.encoded?.let { require(it.size == 32) { "HSE requires a 256-bit AES key." } }
     }
 
     fun seal(plaintext: ByteArray, associatedData: ByteArray): HseCiphertext {
