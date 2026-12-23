@@ -24,8 +24,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.health.connect.client.permission.PermissionController
 import androidx.lifecycle.lifecycleScope
 import earth.project7.mira.data.GeminiNanoAnalyzer
+import earth.project7.mira.data.HealthConnectReader
 import earth.project7.mira.data.PixelTelemetryCollector
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,17 +35,25 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private lateinit var telemetry: PixelTelemetryCollector
+    private lateinit var healthReader: HealthConnectReader
     private val geminiOutput = mutableStateOf("Gemini Nano has not been checked.")
+    private val healthOutput = mutableStateOf("Health Connect is not connected.")
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
         telemetry.stop()
         telemetry.start()
     }
+    private val healthPermissionLauncher = registerForActivityResult(
+        PermissionController.createRequestPermissionResultContract()
+    ) {
+        refreshHealthConnect()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         telemetry = PixelTelemetryCollector(this)
+        healthReader = HealthConnectReader(this)
         setContent {
             EarthMirrorApp(
                 bio = telemetry.bio,
@@ -51,8 +61,10 @@ class MainActivity : ComponentActivity() {
                 digital = telemetry.digital,
                 energy = telemetry.energy,
                 sensors = telemetry.availableSensors,
+                healthOutput = healthOutput.value,
                 geminiOutput = geminiOutput.value,
                 onGrantPermissions = { requestSensorPermissions() },
+                onConnectHealth = { connectHealthConnect() },
                 onAnalyzeWithGemini = { analyzeWithGeminiNano() }
             )
         }
@@ -84,11 +96,42 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun connectHealthConnect() {
+        if (!healthReader.available) {
+            healthOutput.value = "Health Connect is unavailable. Install or update Health Connect, then retry."
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                val missing = healthReader.requestedPermissions - healthReader.grantedPermissions()
+                if (missing.isNotEmpty()) {
+                    healthPermissionLauncher.launch(missing)
+                } else {
+                    refreshHealthConnect()
+                }
+            } catch (error: Exception) {
+                healthOutput.value = "Health Connect: ${error.message ?: "connection failed"}"
+            }
+        }
+    }
+
+    private fun refreshHealthConnect() {
+        lifecycleScope.launch {
+            healthOutput.value = "Reading authorized Health Connect records…"
+            healthOutput.value = try {
+                healthReader.readLastSevenDays().entries.joinToString("\n") { "${it.key}: ${it.value}" }
+            } catch (error: Exception) {
+                "Health Connect read failed: ${error.message ?: error.javaClass.simpleName}"
+            }
+        }
+    }
+
     private fun analyzeWithGeminiNano() {
         lifecycleScope.launch {
             geminiOutput.value = "Checking on-device Gemini Nano availability…"
             val snapshot = buildString {
                 appendLine("BIO: ${telemetry.bio.toMap()}")
+                appendLine("BIO Health Connect: ${healthOutput.value}")
                 appendLine("ENVIO: ${telemetry.envio.toMap()}")
                 appendLine("DIGITAL: ${telemetry.digital.toMap()}")
                 appendLine("ENERGY: ${telemetry.energy.toMap()}")
@@ -112,8 +155,10 @@ private fun EarthMirrorApp(
     digital: Map<String, String>,
     energy: Map<String, String>,
     sensors: List<String>,
+    healthOutput: String,
     geminiOutput: String,
     onGrantPermissions: () -> Unit,
+    onConnectHealth: () -> Unit,
     onAnalyzeWithGemini: () -> Unit
 ) {
     MaterialTheme {
@@ -127,7 +172,16 @@ private fun EarthMirrorApp(
                 Button(onClick = onGrantPermissions, modifier = Modifier.fillMaxWidth()) {
                     Text("Grant activity and heart-rate sensor access")
                 }
-                DomainCard("BIO · Biological", bio)
+                DomainCard("BIO · Biological · Pixel sensors", bio)
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("BIO · Health Connect", style = MaterialTheme.typography.titleMedium)
+                        Button(onClick = onConnectHealth, modifier = Modifier.fillMaxWidth()) {
+                            Text("Connect Health Connect and read last 7 days")
+                        }
+                        Text(healthOutput, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 DomainCard("ENVIO · Environmental", envio)
                 DomainCard("DIGITAL · Device telemetry", digital)
                 DomainCard("ENERGY · Device power", energy)
@@ -149,8 +203,8 @@ private fun EarthMirrorApp(
                     }
                 }
                 Text(
-                    "Collection and Gemini Nano analysis run locally in the foreground. No personal readings are persisted or transmitted. " +
-                        "Unavailable hardware and denied permissions remain unavailable; no values are fabricated.",
+                    "Collection and Gemini Nano analysis run locally in the foreground. Health Connect access is read-only and permission-scoped. " +
+                        "No personal readings are persisted or transmitted. Unavailable hardware and denied permissions remain unavailable.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
