@@ -66,5 +66,5 @@ class InMemoryAppendOnlyDataFlowLedger : DataFlowLedger {
     }
 
     @Synchronized
-    override fun events(): List<DataFlowEvent> = entries.toList()
+    override fun events(): List<DataFlowEvent> = java.util.Collections.unmodifiableList(entries.toList())
 }
