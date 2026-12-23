@@ -45,11 +45,11 @@ Source present and readable:
 - `service/main.py`: Gemini API engineering-agent service; explicitly not the user's consumer Gemini avatar and not deployed.
 - Synthetic agent workforce and unit tests.
 
-Latest recorded bridge CI run:
-- Run `51211813856`, commit `0d543e2fe0c19d50a1ca7726fe37b2c25607bd44`.
-- Dependency installation passed; unit-test step failed.
-- Failure detail was not available from the current workflow-job summary. Treat bridge CI as failing until the test output is retrieved and the failing tests are fixed.
-- Run: https://github.com/jacobmerwin3-sketch/HSLL-mira-bridge/actions/runs/51211813856
+Latest bridge CI verification:
+- Run `51217653343`, commit `1c80ea0b03dfcd550ac9abe12e1aef703bb8ffa0`.
+- Conclusion: SUCCESS. The full configured bridge workflow completed successfully after fixing the 16-symbol emoji nibble alphabet and audit-test import path.
+- Run: https://github.com/jacobmerwin3-sketch/HSLL-mira-bridge/actions/runs/51217653343
+- This verifies the configured automated test workflow at that commit only; it does not verify deployment, production security, or live provider round-trips.
 
 Not verified:
 - Broker deployment, workload credentials, TLS ingress, managed persistence, rate limits, monitoring, expiry cleanup, production revocation distribution, key rotation, mTLS/workload identity, independent security review.
@@ -80,7 +80,7 @@ These are architecture and partial reference implementations, not evidence of de
 
 ## Immediate integration order
 
-1. Retrieve and fix the failing bridge CI tests. Do not build higher layers on an unverified native bridge.
+1. Bridge CI is green at commit `1c80ea0b03dfcd550ac9abe12e1aef703bb8ffa0`. Preserve this as the verified baseline.
 2. Reconcile the canonical HSLL fabric envelope schema in OmniSphere with the current broker/HSE capsule format. Define one adapter mapping; do not replace either with a parallel transport.
 3. Add recipient-side manifest/provenance/rights validation and default-deny enforcement at the existing HSLL/HSE message boundary. The current broker routes ciphertext but does not authorize artifact use.
 4. Establish synthetic two-agent round-trip tests using distinct workload identities, signed grants, manifests, recipient-side authorization, denial, revocation, expiry, and audit evidence.
