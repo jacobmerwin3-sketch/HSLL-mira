@@ -4,7 +4,7 @@ An Android-first, privacy-first foundation for the **Soulprint personal identity
 
 > **Project boundary:** This repository's Android identity, principal, rights, provenance, observation, consent, and personal-data sovereignty work belongs to **Project Soulprint**. It is not the core implementation of Project 7's global age guarantee and platform separation initiative.
 
-> **Status:** foundation scaffold. No live Pixel sensor ingestion, Health Connect authorization, remote agent transport, avatar runtime, or production security certification is implemented by this repository yet.
+> **Status:** Android 17 compile-SDK upgrade and a read-only Health Connect heart-rate integration are implemented on the `feat/heartcore-health-connect-android17` branch. CI and physical Pixel 10 Pro verification are pending. Health Connect readings are currently held in foreground memory only; no personal health records are persisted or uploaded by this slice. Remote agent transport, avatar runtime, and production security certification remain separate work.
 
 ## Project responsibilities
 
@@ -24,6 +24,8 @@ The canonical boundary is documented in [Project ownership and interface boundar
 - Evaluate artifact rights and admission fail-closed at the policy boundary.
 - Keep development offline-first with Kotlin and Jetpack Compose.
 - Establish documented boundaries for future HSLL/HSE authenticated agent messaging.
+- Read recent Health Connect heart-rate records only after an explicit user permission grant; preserve timestamps and source-app attribution.
+- Offer user-triggered Gemini Nano analysis through Android AICore for the current foreground snapshot.
 
 ## Engineering principles
 
@@ -36,8 +38,12 @@ The canonical boundary is documented in [Project ownership and interface boundar
 7. Demo data is visibly marked as synthetic.
 8. Project 7 receives only the minimum age-eligibility result explicitly authorized by the person and the applicable protocol—not raw identity records or the personal twin.
 
-## Build status
+## Android and Health Connect status
 
-The current milestone establishes contracts, tests, and an Android shell. Hardware and Health Connect integration remain gated on runtime permissions and explicit user authorization.
+- Compile SDK: Android 17 / API 37.
+- Target SDK: API 36 until Android 17 runtime behavior changes pass the migration and device-verification gates.
+- Health Connect: client 1.1.0; read-only heart-rate permission; bounded recent window; page-token traversal; source and timestamp retained.
+- No Health Connect history or background permission, no write permission, and no persistent personal health-data storage in this slice.
+- Gemini Nano runs locally through AICore when the device/model supports it; it is distinct from the consumer Gemini app/account.
 
-See [Architecture](docs/ARCHITECTURE.md), [Data Contract](docs/DATA_CONTRACT.md), [Privacy & Consent](docs/PRIVACY_CONSENT.md), and [Roadmap](docs/ROADMAP.md).
+See [Pixel + Health Connect integration](docs/PIXEL-HEALTHCONNECT-INTEGRATION.md), [Architecture](docs/ARCHITECTURE.md), [Data Contract](docs/DATA_CONTRACT.md), [Privacy & Consent](docs/PRIVACY_CONSENT.md), and [Roadmap](docs/ROADMAP.md).
