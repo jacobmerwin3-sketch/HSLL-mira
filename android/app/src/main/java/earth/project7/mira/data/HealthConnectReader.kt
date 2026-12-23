@@ -6,6 +6,11 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import earth.project7.mira.domain.Observation
+import earth.project7.mira.domain.ObservationDomain
+import earth.project7.mira.domain.ObservationProvenance
+import earth.project7.mira.domain.ObservationSource
+import earth.project7.mira.domain.SourceState
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -92,7 +97,30 @@ class HealthConnectReader(context: Context) {
         val beatsPerMinute: Long,
         val measuredAt: Instant,
         val sourceApp: String
-    )
+    ) {
+        /** Convert the provider record into the canonical Soulprint observation contract. */
+        fun toObservation(receivedAt: Instant = Instant.now()): Observation {
+            require(sourceApp.isNotBlank()) { "Health Connect source app must not be blank" }
+            return Observation(
+                id = "health-connect-heart-rate-${measuredAt.toEpochMilli()}-${beatsPerMinute}-${sourceApp.hashCode()}",
+                domain = ObservationDomain.BIOLOGICAL,
+                metric = "heart_rate",
+                value = beatsPerMinute.toString(),
+                unit = "beats/min",
+                source = ObservationSource(
+                    id = "health-connect:$sourceApp",
+                    type = "HEALTH_CONNECT"
+                ),
+                observedAt = measuredAt,
+                receivedAt = receivedAt,
+                state = SourceState.CONNECTED,
+                provenance = ObservationProvenance(
+                    method = "health_connect_api",
+                    synthetic = false
+                )
+            )
+        }
+    }
 
     private companion object {
         const val PROVIDER_PACKAGE = "com.google.android.apps.healthdata"
