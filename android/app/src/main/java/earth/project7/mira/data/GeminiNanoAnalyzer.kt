@@ -2,6 +2,7 @@ package earth.project7.mira.data
 
 import com.google.mlkit.genai.prompt.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import kotlinx.coroutines.flow.collect
 
 /**
  * Uses Gemini Nano through Android AICore. This is an on-device model endpoint,
