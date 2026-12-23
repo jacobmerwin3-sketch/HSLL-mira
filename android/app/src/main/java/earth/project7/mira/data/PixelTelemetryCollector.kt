@@ -79,7 +79,15 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
             val needsPermission =
                 sensor.type == Sensor.TYPE_HEART_RATE &&
                     ContextCompat.checkSelfPermission(context, Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED
-            if (!needsPermission) sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+            if (!needsPermission) {
+                try {
+                    sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+                } catch (_: SecurityException) {
+                    digital["sensor_permission_${sensor.type}"] = "permission required"
+                }
+            } else {
+                bio["heart_rate_permission"] = "not granted"
+            }
         }
 
         digital["device"] = "${Build.MANUFACTURER} ${Build.MODEL}"
