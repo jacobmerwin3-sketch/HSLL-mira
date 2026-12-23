@@ -18,11 +18,12 @@ import android.os.SystemClock
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.core.content.ContextCompat
+import java.time.Instant
 import java.util.Locale
 
 /**
- * Foreground-only Pixel telemetry. Reads only public Android APIs and hardware
- * sensors actually present on this device. It does not persist or transmit data.
+ * Foreground-only Pixel telemetry. Reads public Android APIs and sensors
+ * actually present on this device. It does not persist or transmit readings.
  */
 class PixelTelemetryCollector(private val context: Context) : SensorEventListener {
     val bio = mutableStateMapOf<String, String>()
@@ -59,6 +60,7 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
             if (currentUa != Int.MIN_VALUE) energy["battery_current_ma"] =
                 String.format(Locale.US, "%.0f mA", currentUa / 1000f)
             energy["source"] = "Android BatteryManager"
+            energy["observed_at"] = Instant.now().toString()
         }
     }
 
@@ -76,17 +78,27 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
         availableSensors.clear()
         sensorManager.getSensorList(Sensor.TYPE_ALL).forEach { sensor ->
             availableSensors.add("${sensor.name} · ${sensor.vendor} · type ${sensor.type}")
-            val needsPermission =
-                sensor.type == Sensor.TYPE_HEART_RATE &&
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED
-            if (!needsPermission) {
+            val permission = when (sensor.type) {
+                Sensor.TYPE_HEART_RATE -> heartRatePermission()
+                Sensor.TYPE_STEP_COUNTER -> if (Build.VERSION.SDK_INT >= 29) {
+                    Manifest.permission.ACTIVITY_RECOGNITION
+                } else null
+                else -> null
+            }
+            val permissionGranted = permission == null ||
+                ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+            if (permissionGranted) {
                 try {
                     sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
                 } catch (_: SecurityException) {
                     digital["sensor_permission_${sensor.type}"] = "permission required"
                 }
             } else {
-                bio["heart_rate_permission"] = "not granted"
+                when (sensor.type) {
+                    Sensor.TYPE_HEART_RATE -> bio["heart_rate_permission"] = "not granted"
+                    Sensor.TYPE_STEP_COUNTER -> bio["activity_recognition_permission"] = "not granted"
+                }
             }
         }
 
@@ -95,6 +107,7 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
         digital["uptime"] = "${SystemClock.elapsedRealtime() / 1000} seconds"
         digital["network"] = networkType()
         digital["source"] = "Android system APIs"
+        digital["sensor_inventory_observed_at"] = Instant.now().toString()
         if (availableSensors.isEmpty()) envio["sensor_inventory"] = "No sensors reported by Android"
         else envio["sensor_inventory"] = "${availableSensors.size} hardware sensors discovered"
         bio["sensor_inventory"] = availableSensors.count {
@@ -117,6 +130,7 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
         }
         val label = event.sensor.name
         val observed = "${value} (SI/native sensor units)"
+        val capturedAt = Instant.now().toString()
         when (event.sensor.type) {
             Sensor.TYPE_HEART_RATE -> bio["heart_rate_bpm"] = String.format(Locale.US, "%.1f bpm", v[0])
             Sensor.TYPE_STEP_COUNTER -> bio["steps_since_reboot"] = String.format(Locale.US, "%.0f steps", v[0])
@@ -129,7 +143,7 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
             Sensor.TYPE_MAGNETIC_FIELD -> digital["magnetic_field_microtesla"] = observed
             else -> digital["sensor_${event.sensor.type}"] = "$label: $observed"
         }
-        digital["last_sensor_update"] = "Live foreground sample"
+        digital["last_sensor_update"] = capturedAt
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
@@ -141,6 +155,10 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
         }
     }
 
+    private fun heartRatePermission(): String =
+        if (Build.VERSION.SDK_INT >= 36) HEALTH_READ_HEART_RATE
+        else Manifest.permission.BODY_SENSORS
+
     private fun networkType(): String {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val network = cm.activeNetwork ?: return "offline"
@@ -151,5 +169,9 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
             caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
             else -> "other"
         }
+    }
+
+    private companion object {
+        const val HEALTH_READ_HEART_RATE = "android.permission.health.READ_HEART_RATE"
     }
 }
