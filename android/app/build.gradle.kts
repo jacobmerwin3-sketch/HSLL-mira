@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "earth.project7.mira"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "earth.project7.mira"
