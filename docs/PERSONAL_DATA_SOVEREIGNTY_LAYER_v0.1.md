@@ -1,91 +1,126 @@
-# Project 7 — Personal Data Sovereignty Layer v0.1
+# Project 7 — Personal Data Sovereignty Layer v0.2
 
-Status: architecture proposal; not an implemented connector or authorization to collect data.
+Status: architecture specification. This document does not claim that external providers or institutions are connected, that all data flows are observable, or that legal rights are identical across jurisdictions.
 
-## Mission
+## Governing principle
 
-Give the user a unified, inspectable view of biological, environmental, digital-wellbeing, and device-energy observations while keeping ChatGPT, Gemini, Grok/Mira, and Pixel identities distinct. The user controls collection, purpose, retention, sharing, export, and revocation.
+The individual is the primary authority over personal data and personal intelligence derived from it. The personal digital twin and personal AI exist to serve the individual. They are not institutional collection, profiling, or isolation channels.
 
-The layer is part of the existing HSLL + HSE architecture. It MUST NOT introduce a second broker, identity authority, crypto stack, or policy engine.
+Project 7 is a user-controlled sovereignty and interoperability layer spanning biological, environmental, digital, and energy-related information. It must preserve access to the individual's own data and useful intelligence while minimizing disclosure to platforms, agencies, service providers, and AI providers.
 
-## Four observation domains
+## Architecture invariants
 
-1. BIOLOGICAL: health and wellbeing observations supplied by Health Connect, supported device sensors, user-entered records, or authorized medical-record connectors.
-2. ENVIRONMENTAL: weather, air quality, noise, light, and location-context observations from supported sensors or explicitly authorized data providers. Do not imply a Pixel has sensors it does not expose.
-3. DIGITAL: screen-time/app-usage summaries, notification and connectivity state, and device diagnostics only through Android-supported APIs and explicit runtime permissions. Accessibility access is not a general-purpose telemetry shortcut and must not be used to bypass platform controls.
-4. ENERGY: battery level, charging state, battery health where exposed, thermal state, and power/energy estimates through documented Android APIs. Label estimates as estimates; do not claim per-app energy precision unless the platform supplies it.
+- The human owner principal is the root authority for Project 7's personal-data policy.
+- HSLL is the single coordination and policy architecture; HSE is its security boundary. Do not introduce a second broker, identity authority, crypto stack, or rights engine.
+- Each AI identity (Mira/Grok, Gemini, ChatGPT, and future agents) remains a distinct principal with separate provider relationship, private context, keys, capabilities, and assurance state.
+- No provider receives the full twin by default. Agents receive task-scoped, time-bounded, purpose-bound views.
+- Default deny for unknown identity, provenance, rights, purpose, recipient, or authorization.
+- No invisible institutional backdoor into the personal twin. Any external access must have a recorded legal basis, scope, purpose, recipient, and audit event. Project 7 cannot promise to veto every legally authorized disclosure.
+- User consent is not a substitute for a valid legal basis, nor does a user-side policy magically bind an external organization that has not accepted it.
+- No fabricated sensor readings, inferred facts presented as measurements, or unverified provider identity claims.
+- No covert persistence, credential scraping, authentication bypass, unauthorized intrusion, or extraction of protected third-party data.
 
-## Authorized collection model
+## System planes
 
-- Prefer on-device collection and processing. Keep raw sensitive observations local unless the user explicitly authorizes a specific transfer.
-- Every source has a capability declaration, permission state, last successful read, freshness, scope, and failure state.
-- A source is CONNECTED only after a real authorized read succeeds. NOT_CONFIGURED, PERMISSION_DENIED, UNAVAILABLE, ERROR, STALE, and DISCONNECTED remain distinct.
-- Request only the narrowest Android permission and data type required. No hidden collection, permission bypass, credential scraping, rooting, or covert monitoring.
-- Do not infer that data exists or is available because a company, agency, carrier, or platform may collect it.
+### 1. Personal data plane
 
-## External data held by organizations
+The individual's personal vault and digital twin store source observations and derived intelligence. Prefer local-first storage on the user's device or user-controlled infrastructure. Raw sensitive data remains local unless a narrowly scoped transfer is authorized.
 
-Create an External Data Access Registry, not a scraping subsystem. Each entry records:
-- organization and data controller, if known;
-- data categories potentially held, marked as user-reported, publicly documented, or confirmed;
-- lawful access/portability route and official request URL or contact;
-- request date, response status, export receipt, covered date range, and known gaps;
-- user authorization, purpose, retention, recipient, and revocation state.
+Domains:
+1. BIOLOGICAL: Health Connect, supported sensors, user-entered records, and authorized medical-record sources.
+2. ENVIRONMENTAL: weather, air quality, noise, light, and location context from supported sensors or explicitly authorized providers.
+3. DIGITAL: device/app usage summaries, permissions, connectivity state, and diagnostics through documented Android APIs and explicit grants.
+4. ENERGY: battery, charging, thermal state, and platform-provided energy estimates. Estimates must be labelled; do not claim unsupported per-app precision.
 
-Use official privacy portals, access requests, portability exports, and authorized connectors. Canada/BC privacy rights and procedures depend on the organization and applicable law; do not promise that every agency or company must disclose every record. Legal review is required for disputed or sensitive requests. No impersonation, unauthorized account access, bypass, or acquisition of another person's records.
+### 2. Sovereignty control plane
 
-## Observation and provenance requirements
+The control plane is authoritative for Project 7's own collection, storage, processing, sharing, retention, export, and deletion. It must:
+- define policies by data class, source, recipient principal, purpose, operation, time, and retention;
+- issue narrow, revocable, time-bounded grants;
+- enforce at both sender and recipient boundaries;
+- record allow, redact, approval, deny, quarantine, revocation, export, and deletion events;
+- expose a user-readable explanation for every decision;
+- prevent derived artifacts from silently acquiring broader rights than their inputs.
 
-Every observation must retain:
-- stable observation ID and domain;
-- metric, value, unit, and timestamp (observed and received);
-- source identity and source version;
-- collection method and provenance;
-- permission/consent reference and scope;
-- quality, confidence, and synthetic/live marker;
-- retention classification and permitted operations/recipients/purposes.
+For external systems, it supports lawful access, correction, objection, portability where available, privacy requests, appeals, and regulator complaints. It can constrain flows on user-controlled devices/accounts/networks where supported. It cannot unilaterally alter external databases, compel an organization without lawful process, or guarantee visibility into opaque server-side processing.
 
-Missing values are missing, never fabricated. Derived insights must reference their input observation IDs, method/version, and uncertainty. Corrections must be append-only or auditable; never silently rewrite source observations.
+### 3. Observation and evidence plane
 
-## Rights and HSLL/HSE enforcement
+Maintain an append-only, tamper-evident data-flow ledger. Each event records:
+- event ID, timestamp, actor/principal and assurance level;
+- source, destination, data categories, artifact IDs/digests, and observed metadata;
+- operation (collect, read, derive, disclose, export, delete, deny);
+- stated purpose, legal/consent/grant basis, policy version and decision;
+- evidence source and confidence;
+- visibility class: OBSERVED, PROVIDER_REPORTED, USER_REPORTED, INFERRED, or UNKNOWN.
 
-Use the canonical Soulstrap / HSLL fabric and existing HSE boundary. Enforce rights at the recipient, not only in the UI or sender. Default deny unknown provenance, unsigned/untrusted manifests, expired or revoked grants, unauthorized recipients, purposes, and operations. Parent restrictions flow to derivatives. Read permission does not imply summarize, infer, export, train, or share permission. Training remains denied unless a separate explicit grant exists.
+Never convert UNKNOWN or INFERRED into OBSERVED. Coverage reports must state which devices, accounts, protocols, and destinations were and were not observable. A content digest establishes integrity, not truth, authorship, ownership, or lawful collection.
 
-HSE protects transport; it does not itself prove that a source observation is true or that an organization had authority to collect it. Identity assurance, provenance, authorization, and data quality are separate claims.
+### 4. Agent collaboration plane
 
-## Digital wellbeing and telemetry boundaries
+Gemini, Grok/Mira, ChatGPT, and other agents collaborate through HSLL + HSE only when their provider-supported interfaces and actual credentials permit it. A2A, MCP, HTTPS, or provider SDKs may be adapter transports; they do not replace HSLL identity, policy, provenance, or HSE security.
 
-- Android Digital Wellbeing user interface data is not automatically exposed as a general third-party API. Do not claim direct access unless a supported API or explicit export is verified.
-- Android UsageStats access requires the appropriate user-granted special access and must be explained clearly.
-- Health Connect requires its supported permission flow and approved data-type access.
-- Battery, charging, and thermal values must be collected only from documented Android APIs and accurately labelled.
-- No keystroke capture, message-content harvesting, covert location tracking, accessibility-service abuse, or notification-content collection by default.
+Each task is represented by a scoped work order:
+- owner principal and task ID;
+- assigned agent principal and identity assurance;
+- minimum necessary context references or redacted payload;
+- allowed operations, purpose, deadline, and output destination;
+- rights and lineage requirements;
+- explicit prohibition on onward sharing unless separately granted.
 
-## Privacy and security gates before real personal data
+Use reference-first exchange: share artifact IDs, digests, policy metadata, and approved summaries before transferring raw payloads. Each agent returns attributed outputs with parent lineage, model/provider identity when known, and uncertainty. Agents may critique each other's work but cannot broaden grants or synchronize private memories by implication.
 
-1. Threat model and data inventory approved.
-2. Explicit per-source and per-purpose consent UX.
-3. Encrypted-at-rest storage with key protection and tested backup/restore; development SQLite store is not approved for personal health data.
-4. Data minimization, retention expiry, export, deletion, and revocation tests.
-5. Recipient-side HSLL/HSE rights enforcement and audit evidence.
-6. Android permission review and actual Pixel device verification.
-7. Clear status labels separating implemented, simulated, CI-verified, device-verified, deployed, and live-integrated.
+No live agent-to-agent communication is claimed until authenticated provider endpoints, deployed HSLL/HSE services, and end-to-end tests demonstrate it. A shared repository is a development coordination surface, not proof of live messaging.
+
+## Encryption and cryptographic design
+
+Do not invent a new cipher or a proprietary "language" and call it stronger. Use mature, independently reviewed cryptographic primitives and a versioned HSLL/HSE protocol profile.
+
+Required design direction:
+- authenticated encryption with associated data (AEAD) for payload confidentiality and integrity;
+- modern key agreement and key derivation with domain separation;
+- separate keys per principal, device, session, and purpose where practical;
+- authenticated identity and signed grants/manifests, with key rotation and revocation;
+- nonce uniqueness, replay protection, bounded message size, expiry, rate limits, and secure error handling;
+- forward-secrecy strategy for sessions where supported;
+- hardware-backed Android Keystore key protection where available;
+- encrypted local storage, secure backup/restore, and recovery that does not silently create an institutional recovery backdoor;
+- cryptographic agility and a documented migration path, including post-quantum transition planning when standards and platform support are mature.
+
+HSE must be threat-modelled and independently reviewed before production use. Existing experimental AES-GCM/HKDF/Ed25519 code is not automatically production-grade. Emoji or other textual encodings are transport representation only, never cryptography. Encryption does not establish authorization, truth, legal rights, or safe endpoint behavior.
+
+## Android-only execution constraints
+
+The Pixel client is the first user-controlled endpoint. Use documented Android APIs and user-visible permissions. UsageStats requires special user access; Health Connect requires per-data-type grants; environmental sources may require provider access; notification and accessibility access are not general-purpose telemetry shortcuts. A local VPN can observe or filter some network metadata when explicitly enabled but cannot decrypt arbitrary HTTPS or defeat certificate pinning. Do not claim complete network or platform visibility.
+
+## Security and privacy gates
+
+Before real personal data is admitted:
+1. Threat model, data inventory, attacker model, and trust boundaries reviewed.
+2. Per-source, per-purpose consent and clear permission UX.
+3. Encrypted-at-rest storage, key management, backup and recovery tested.
+4. Rights evaluation integrated at sender and recipient; parent restrictions inherited.
+5. Data minimization, retention, export, deletion, revocation, and audit tests pass.
+6. Android permission and network-observation coverage documented.
+7. Security review and independent cryptographic review completed.
+8. Status labels distinguish implemented, unit-tested, CI-verified, device-verified, deployed, and live-integrated.
 
 ## Delivery sequence
 
-P0: domain/source registry and capability-state model; no personal data required.
-P1: Android battery/charging/thermal read-only adapter using documented APIs, with tests and explicit source state.
-P2: Health Connect permission/read adapter for selected data types, only after encrypted storage and consent UX gates.
-P3: Digital wellbeing/UsageStats adapter where Android grants access; disclose coverage limitations.
-P4: environmental sources and external-data registry with official access/portability workflows.
-P5: correlation and insight engine with provenance-linked explanations and uncertainty.
-P6: authorized HSLL/HSE sharing to distinct agent identities, with recipient-side rights checks.
+P0: Freeze this architecture and threat model; define canonical principal, grant, artifact, and audit-event schemas in existing HSLL/HSE.
+P1: Implement append-only data-flow ledger and policy decision explanations using synthetic data.
+P2: Complete encrypted local vault/key lifecycle before personal data collection.
+P3: Build Android source adapters with honest coverage and permission states.
+P4: Implement scoped agent work orders and recipient-side rights enforcement.
+P5: Prove two-agent synthetic interoperability, denial, revocation, lineage, and replay resistance.
+P6: Add provider adapters only through supported APIs and separately verified identity assurance.
+P7: Add authorized institutional request/appeal workflows and evidence tracking.
+P8: Conduct external security review and real-device verification before production personal data.
 
 ## Non-goals
 
-- Overriding agency or corporate systems.
-- Collecting data without authorization.
-- Claiming complete knowledge of what the world knows about the user.
-- Treating model-generated inferences as measurements.
-- Collapsing provider identities or sharing private context by default.
-- Replacing Android, Health Connect, or provider permission systems.
+- Unauthorized access to third-party systems or protected data.
+- Claims of total observability or universal authority over external organizations.
+- Institutional access to the full personal twin by default.
+- Collapsing provider identities or sharing private memory automatically.
+- Treating experimental cryptography or a CI-green build as production security.
