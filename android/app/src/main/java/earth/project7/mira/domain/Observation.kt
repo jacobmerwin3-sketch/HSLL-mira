@@ -2,7 +2,7 @@ package earth.project7.mira.domain
 
 import java.time.Instant
 
-enum class ObservationDomain { BIOLOGICAL, ENVIRONMENTAL, DIGITAL }
+enum class ObservationDomain { BIOLOGICAL, ENVIRONMENTAL, DIGITAL, ENERGY }
 
 enum class SourceState {
     CONNECTED, DISCONNECTED, PERMISSION_DENIED, UNAVAILABLE, ERROR, STALE, NOT_CONFIGURED
