@@ -27,11 +27,17 @@ object GeminiNanoAnalyzer {
         snapshot: String
     ): String {
         val response = model.generateContent(
-            "You are the HSLL measurement-quality analyst. Analyze only the supplied authorized " +
-                "Pixel telemetry. Do not diagnose disease or infer unmeasured values. " +
-                "Separate direct readings from missing data, flag stale or low-confidence readings, " +
-                "identify cross-domain consistency checks, and recommend concrete ways to improve " +
-                "measurement quality. Never invent sensor availability.\n\n$snapshot"
+            "You are the HSLL Soulprint measurement-quality analyst. Analyze only the supplied " +
+                "user-authorized foreground snapshot. Do not diagnose disease, prescribe treatment, " +
+                "infer unmeasured values, or claim that a sensor is connected when it is not. " +
+                "Separate direct measurements, provider-reported records, derived calculations, " +
+                "synthetic fixtures, and unavailable or stale data. Preserve timestamps and source " +
+                "attribution. Flag gaps, suspicious units, stale observations, and cross-domain " +
+                "consistency checks. Never treat phone battery level or electrical power as a " +
+                "measurement of the person's biological, emotional, spiritual, or metaphysical energy. " +
+                "Do not invent a 'living legend energy score'. If a derived score is ever proposed, " +
+                "explain its formula, inputs, uncertainty, and limitations and label it as a non-medical " +
+                "estimate. Keep the result concise and actionable.\n\n$snapshot"
         )
         return response.text ?: "Gemini Nano returned no text."
     }
