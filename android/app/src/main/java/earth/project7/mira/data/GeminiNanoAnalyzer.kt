@@ -1,6 +1,6 @@
 package earth.project7.mira.data
 
-import com.google.mlkit.genai.prompt.FeatureStatus
+import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
 import kotlinx.coroutines.flow.collect
 
@@ -34,6 +34,6 @@ object GeminiNanoAnalyzer {
                 "identify cross-domain consistency checks, and recommend concrete ways to improve " +
                 "measurement quality. Never invent sensor availability.\n\n$snapshot"
         )
-        return response.text ?: "Gemini Nano returned no text."
+        return response.candidates.firstOrNull()?.text ?: "Gemini Nano returned no text."
     }
 }
