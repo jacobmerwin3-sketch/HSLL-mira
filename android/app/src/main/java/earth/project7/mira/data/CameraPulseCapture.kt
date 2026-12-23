@@ -11,6 +11,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -20,11 +21,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class CameraPulseCapture private constructor(
     private val provider: ProcessCameraProvider,
-    private val camera: androidx.camera.core.Camera
+    private val camera: androidx.camera.core.Camera,
+    private val analysisExecutor: ExecutorService
 ) : AutoCloseable {
     override fun close() {
         camera.cameraControl.enableTorch(false)
         provider.unbindAll()
+        analysisExecutor.shutdown()
     }
 
     companion object {
@@ -43,7 +46,7 @@ class CameraPulseCapture private constructor(
             val future = ProcessCameraProvider.getInstance(context)
             future.addListener({
                 if (!active.get()) return@addListener
-                var executor = Executors.newSingleThreadExecutor()
+                val executor = Executors.newSingleThreadExecutor()
                 try {
                     val provider = future.get()
                     val estimator = CameraPpgEstimator()
@@ -75,7 +78,7 @@ class CameraPulseCapture private constructor(
                         owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis
                     )
                     camera.cameraControl.enableTorch(true)
-                    current = CameraPulseCapture(provider, camera)
+                    current = CameraPulseCapture(provider, camera, executor)
                     onStatus("Measuring. Gently cover the rear camera and flash with your fingertip.")
                 } catch (error: Exception) {
                     executor.shutdown()
