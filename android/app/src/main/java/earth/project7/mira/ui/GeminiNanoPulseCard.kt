@@ -69,6 +69,8 @@ fun GeminiNanoPulseCard() {
                         receivedAtEpochMs = now,
                         kind = HsllValueKind.ESTIMATED,
                         confidence = reading.confidence,
+                        uncertainty = (1f - reading.confidence).coerceIn(0f, 1f),
+                        provenanceLabel = "camera-ppg-estimate",
                         consentRef = consentId
                     )
                     val grant = HseConsentGrant(
