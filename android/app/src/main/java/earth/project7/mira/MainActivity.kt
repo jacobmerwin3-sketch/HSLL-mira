@@ -84,6 +84,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         stopLocalTelemetry()
+        healthSamples.value = emptyList()
+        healthStatus.value = "Health Connect snapshot cleared when the app left the foreground. Reconnect to read again."
         super.onStop()
     }
 
