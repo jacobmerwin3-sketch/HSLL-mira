@@ -2,7 +2,6 @@ package earth.project7.mira.data
 
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
 
 data class PulseEstimate(
     val bpm: Int,
@@ -32,8 +31,11 @@ class CameraPpgEstimator(
         if (samples.size < 40 || timestampMs - samples.first().first < 8_000L) return null
 
         val values = samples.map { it.second }.sorted()
-        val low = percentile(values, 0.15f)
-        val high = percentile(values, 0.85f)
+        // Camera PPG pulses occupy a short part of each cycle. An 85th percentile
+        // can equal the baseline and erase the pulse entirely at common frame rates.
+        // Use a high-tail percentile while retaining a low-tail baseline estimate.
+        val low = percentile(values, 0.05f)
+        val high = percentile(values, 0.98f)
         val amplitude = high - low
         if (amplitude < max(1.5f, high * 0.008f)) return null
         val threshold = low + amplitude * 0.55f
