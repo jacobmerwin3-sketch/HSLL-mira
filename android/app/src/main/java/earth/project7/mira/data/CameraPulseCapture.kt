@@ -1,6 +1,7 @@
 package earth.project7.mira.data
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Size
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -10,7 +11,6 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
-import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -20,17 +20,17 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class CameraPulseCapture private constructor(
     private val provider: ProcessCameraProvider,
-    private val analysis: ImageAnalysis,
-    private val executor: ExecutorService,
     private val camera: androidx.camera.core.Camera
 ) : AutoCloseable {
     override fun close() {
         camera.cameraControl.enableTorch(false)
-        provider.unbind(analysis)
-        executor.shutdown()
+        provider.unbindAll()
     }
 
     companion object {
+        @Volatile private var current: CameraPulseCapture? = null
+        @Volatile private var currentActive: AtomicBoolean? = null
+
         fun start(
             context: Context,
             owner: LifecycleOwner,
@@ -38,13 +38,15 @@ class CameraPulseCapture private constructor(
             onEstimate: (PulseEstimate) -> Unit,
             onStatus: (String) -> Unit
         ) {
+            val active = AtomicBoolean(true)
+            currentActive = active
             val future = ProcessCameraProvider.getInstance(context)
             future.addListener({
+                if (!active.get()) return@addListener
+                var executor = Executors.newSingleThreadExecutor()
                 try {
                     val provider = future.get()
-                    val executor = Executors.newSingleThreadExecutor()
                     val estimator = CameraPpgEstimator()
-                    val active = AtomicBoolean(true)
                     val preview = Preview.Builder().build().also {
                         it.setSurfaceProvider(previewView.surfaceProvider)
                     }
@@ -56,14 +58,14 @@ class CameraPulseCapture private constructor(
                         try {
                             if (active.get()) {
                                 val red = centerRedMean(image)
-                                val estimate = estimator.addSample(
-                                    image.imageInfo.timestamp / 1_000_000L,
-                                    red
-                                )
-                                if (estimate != null) onEstimate(estimate)
+                                val monotonicMs = image.imageInfo.timestamp / 1_000_000L
+                                val epochMs = System.currentTimeMillis() -
+                                    SystemClock.elapsedRealtime() + monotonicMs
+                                val estimate = estimator.addSample(epochMs, red)
+                                if (estimate != null && active.get()) onEstimate(estimate)
                             }
                         } catch (_: Exception) {
-                            onStatus("Camera signal unavailable. Reposition your fingertip.")
+                            if (active.get()) onStatus("Camera signal unavailable. Reposition your fingertip.")
                         } finally {
                             image.close()
                         }
@@ -73,18 +75,14 @@ class CameraPulseCapture private constructor(
                         owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis
                     )
                     camera.cameraControl.enableTorch(true)
+                    current = CameraPulseCapture(provider, camera)
                     onStatus("Measuring. Gently cover the rear camera and flash with your fingertip.")
-                    // The lifecycle owns the camera; the UI closes this session on stop.
-                    current = CameraPulseCapture(provider, analysis, executor, camera)
-                    currentActive = active
                 } catch (error: Exception) {
+                    executor.shutdown()
                     onStatus("Could not start camera pulse capture: ${error.message ?: "camera unavailable"}")
                 }
             }, ContextCompat.getMainExecutor(context))
         }
-
-        @Volatile private var current: CameraPulseCapture? = null
-        @Volatile private var currentActive: AtomicBoolean? = null
 
         fun stop() {
             currentActive?.set(false)
