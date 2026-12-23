@@ -1,23 +1,29 @@
-# Project 7 — Earth Mirror
+# Soulprint — Android Client Foundation
 
-An Android-first, privacy-first foundation for the Earth Mirror personal environment and HSLL agent ecosystem.
+An Android-first, privacy-first foundation for the **Soulprint personal identity infrastructure** and its authorized HSLL/HSE integrations.
+
+> **Project boundary:** This repository's Android identity, principal, rights, provenance, observation, consent, and personal-data sovereignty work belongs to **Project Soulprint**. It is not the core implementation of Project 7's global age guarantee and platform separation initiative.
 
 > **Status:** foundation scaffold. No live Pixel sensor ingestion, Health Connect authorization, remote agent transport, avatar runtime, or production security certification is implemented by this repository yet.
 
-## Goals
+## Project responsibilities
 
-- Model biological, environmental, and digital observations with explicit provenance and connection state.
+- **Project 7:** Global Age Guarantee + Platform Separation. It may consume a narrowly scoped, privacy-preserving age-eligibility proof from Soulprint; it must not require access to a full personal digital twin.
+- **Project Soulprint:** human and AI identity, continuity, provenance, consent, revocation, personal digital twin, and owner-controlled context.
+- **HSLL:** authorized coordination and interoperability.
+- **HSE:** protection of authorized exchanges.
+- **Heartcore:** individual authority, consent, and purpose.
+
+The canonical boundary is documented in [Project ownership and interface boundary](docs/PROJECT_OWNERSHIP_AND_INTERFACE_BOUNDARY.md).
+
+## Soulprint Android foundation
+
+- Model biological, environmental, digital, and energy observations with explicit provenance and honest connection states.
 - Keep collection consent explicit, granular, revocable, and separate from data display.
-- Support offline-first Android development with Kotlin and Jetpack Compose.
-- Establish a documented boundary for future HSLL/HSE authenticated agent messaging.
-- Make the system testable and understandable by human developers joining the project.
-
-## Repository layout
-
-- `android/` — Android application source and build configuration.
-- `docs/` — architecture, privacy, data contract, threat model, and roadmap.
-- `schemas/` — versioned machine-readable data contract.
-- `scripts/` — local validation helpers.
+- Model human and AI principals without fabricating provider identity bindings.
+- Evaluate artifact rights and admission fail-closed at the policy boundary.
+- Keep development offline-first with Kotlin and Jetpack Compose.
+- Establish documented boundaries for future HSLL/HSE authenticated agent messaging.
 
 ## Engineering principles
 
@@ -28,9 +34,10 @@ An Android-first, privacy-first foundation for the Earth Mirror personal environ
 5. Secrets and private keys are never committed to the repository.
 6. Cryptographic primitives are delegated to maintained platform libraries; no custom cryptography.
 7. Demo data is visibly marked as synthetic.
+8. Project 7 receives only the minimum age-eligibility result explicitly authorized by the person and the applicable protocol—not raw identity records or the personal twin.
 
 ## Build status
 
-The first milestone establishes contracts, tests, and an Android shell. Hardware and Health Connect integration remain gated on runtime permissions and explicit user authorization.
+The current milestone establishes contracts, tests, and an Android shell. Hardware and Health Connect integration remain gated on runtime permissions and explicit user authorization.
 
 See [Architecture](docs/ARCHITECTURE.md), [Data Contract](docs/DATA_CONTRACT.md), [Privacy & Consent](docs/PRIVACY_CONSENT.md), and [Roadmap](docs/ROADMAP.md).
