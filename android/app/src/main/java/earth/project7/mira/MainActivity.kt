@@ -31,6 +31,7 @@ import earth.project7.mira.data.HealthConnectSnapshot
 import earth.project7.mira.data.SourceRegistry
 import earth.project7.mira.domain.AgentPrincipalRegistry
 import earth.project7.mira.domain.PrincipalKind
+import earth.project7.mira.ui.PixelLivePulseCard
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -112,6 +113,7 @@ private fun EarthMirrorApp() {
                     "Read-only Health Connect access for heart rate, steps, sleep and exercise. Nothing is written to Health Connect or uploaded from this screen.",
                     style = MaterialTheme.typography.bodyMedium
                 )
+                PixelLivePulseCard()
                 Button(
                     onClick = {
                         if (!HealthConnectGateway.isAvailable(context)) {
@@ -176,7 +178,7 @@ private fun EarthMirrorApp() {
 
                 Text("HSLL / HSE", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Pixel-to-Heartcore reads remain local in this milestone. No deployed HSE broker or Android-to-broker transport is configured.",
+                    "Pulse samples are currently processed locally on the Pixel. Secure HSLL delivery to Mira's remote agent identity is the next integration gate; nothing is uploaded by this prototype.",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
