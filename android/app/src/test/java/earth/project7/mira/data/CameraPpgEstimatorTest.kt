@@ -29,4 +29,16 @@ class CameraPpgEstimatorTest {
         }
         assertEquals(75, result?.bpm)
     }
+
+    @Test fun estimatesNarrowPulseWaveformWithoutLosingItsHighTail() {
+        val estimator = CameraPpgEstimator()
+        var result: PulseEstimate? = null
+        for (i in 0..480) {
+            val t = i * 25L
+            val phase = (t % 750L).toFloat() / 750f
+            val pulse = if (phase < 0.08f) 24f * (1f - phase / 0.08f) else 0f
+            result = estimator.addSample(t, 118f + pulse)
+        }
+        assertEquals(80, result?.bpm)
+    }
 }
