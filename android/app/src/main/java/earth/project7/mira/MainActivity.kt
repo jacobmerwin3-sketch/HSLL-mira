@@ -37,6 +37,7 @@ import java.time.format.DateTimeFormatter
 class MainActivity : ComponentActivity() {
     private lateinit var telemetry: PixelTelemetryCollector
     private lateinit var healthConnect: HealthConnectReader
+    private val telemetryActive = mutableStateOf(false)
     private val geminiOutput = mutableStateOf("Gemini Nano has not been checked.")
     private val healthStatus = mutableStateOf("Health Connect has not been checked.")
     private val healthSamples = mutableStateOf<List<HealthConnectReader.HeartRateSample>>(emptyList())
@@ -44,8 +45,7 @@ class MainActivity : ComponentActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
-        telemetry.stop()
-        telemetry.start()
+        startLocalTelemetry()
     }
 
     private val healthPermissionLauncher = registerForActivityResult(
@@ -70,24 +70,31 @@ class MainActivity : ComponentActivity() {
                 digital = telemetry.digital,
                 energy = telemetry.energy,
                 sensors = telemetry.availableSensors,
+                telemetryActive = telemetryActive.value,
                 geminiOutput = geminiOutput.value,
                 healthStatus = healthStatus.value,
                 healthSamples = healthSamples.value,
-                onGrantPermissions = { requestSensorPermissions() },
+                onStartTelemetry = { requestSensorPermissions() },
+                onStopTelemetry = { stopLocalTelemetry() },
                 onAnalyzeWithGemini = { analyzeWithGeminiNano() },
                 onConnectHealth = { requestOrReadHealthConnect() }
             )
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        telemetry.start()
+    override fun onStop() {
+        stopLocalTelemetry()
+        super.onStop()
     }
 
-    override fun onStop() {
-        telemetry.stop()
-        super.onStop()
+    private fun startLocalTelemetry() {
+        telemetry.start()
+        telemetryActive.value = true
+    }
+
+    private fun stopLocalTelemetry() {
+        if (::telemetry.isInitialized) telemetry.stop()
+        telemetryActive.value = false
     }
 
     private fun requestSensorPermissions() {
@@ -106,8 +113,7 @@ class MainActivity : ComponentActivity() {
         }
 
         if (required.isEmpty()) {
-            telemetry.stop()
-            telemetry.start()
+            startLocalTelemetry()
         } else {
             permissionLauncher.launch(required.toTypedArray())
         }
@@ -203,10 +209,12 @@ private fun EarthMirrorApp(
     digital: Map<String, String>,
     energy: Map<String, String>,
     sensors: List<String>,
+    telemetryActive: Boolean,
     geminiOutput: String,
     healthStatus: String,
     healthSamples: List<HealthConnectReader.HeartRateSample>,
-    onGrantPermissions: () -> Unit,
+    onStartTelemetry: () -> Unit,
+    onStopTelemetry: () -> Unit,
     onAnalyzeWithGemini: () -> Unit,
     onConnectHealth: () -> Unit
 ) {
@@ -218,8 +226,14 @@ private fun EarthMirrorApp(
             ) {
                 Text("Heartcore Soulprint", style = MaterialTheme.typography.headlineLarge)
                 Text("Pixel personal data plane · foreground-first collection", style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = onGrantPermissions, modifier = Modifier.fillMaxWidth()) {
-                    Text("Grant Android sensor permissions")
+                if (telemetryActive) {
+                    Button(onClick = onStopTelemetry, modifier = Modifier.fillMaxWidth()) {
+                        Text("Stop local Pixel telemetry")
+                    }
+                } else {
+                    Button(onClick = onStartTelemetry, modifier = Modifier.fillMaxWidth()) {
+                        Text("Start local Pixel telemetry / grant permissions")
+                    }
                 }
                 DomainCard("BIO · Biological", bio)
                 DomainCard("ENVIO · Environmental", envio)
@@ -261,7 +275,8 @@ private fun EarthMirrorApp(
                     }
                 }
                 Text(
-                    "Health Connect samples remain in memory in this version. Gemini Nano runs through Android AICore when available. " +
+                    "Pixel telemetry runs only after you start it and stops when the app leaves the foreground. " +
+                        "Health Connect samples remain in memory in this version. Gemini Nano runs through Android AICore when available. " +
                         "No personal readings are uploaded or persisted. Missing sensors and denied permissions remain unavailable; no values are fabricated.",
                     style = MaterialTheme.typography.bodySmall
                 )
