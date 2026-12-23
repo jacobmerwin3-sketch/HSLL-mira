@@ -33,7 +33,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
           set -o pipefail
-          "$SDKMANAGER" 'platforms;android-37' 'build-tools;37.0.0'
+          "$SDKMANAGER" --channel=3 'platforms;android-37' 'build-tools;37.0.0'
       - name: Run Android unit tests
         working-directory: android
         run: gradle testDebugUnitTest
@@ -69,7 +69,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
           set -o pipefail
-          "$SDKMANAGER" 'platforms;android-37' 'build-tools;37.0.0'
+          "$SDKMANAGER" --channel=3 'platforms;android-37' 'build-tools;37.0.0'
       - name: Assemble installable debug APK
         working-directory: android
         run: gradle assembleDebug
