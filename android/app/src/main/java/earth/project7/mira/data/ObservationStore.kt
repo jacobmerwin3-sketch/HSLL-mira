@@ -9,6 +9,16 @@ import org.json.JSONObject
 import java.time.Instant
 
 /**
+ * Persistence is deliberately restricted to synthetic fixtures until encrypted
+ * storage and key lifecycle controls have been implemented and reviewed.
+ */
+internal fun requireSyntheticObservation(observation: Observation) {
+    require(observation.provenance.synthetic) {
+        "Persisting real observations is disabled until encrypted storage is reviewed."
+    }
+}
+
+/**
  * App-private development store. It persists only observation metadata and
  * explicitly synthetic/demo observations in this milestone. Do not enable
  * personal health persistence until encryption-at-rest and key lifecycle are
@@ -42,6 +52,7 @@ class ObservationStore(context: Context) :
 
     @Synchronized
     fun save(observation: Observation) {
+        requireSyntheticObservation(observation)
         val values = android.content.ContentValues().apply {
             put("id", observation.id)
             put("domain", observation.domain.name)
