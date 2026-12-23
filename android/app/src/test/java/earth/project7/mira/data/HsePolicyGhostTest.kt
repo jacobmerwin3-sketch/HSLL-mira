@@ -20,6 +20,8 @@ class HsePolicyGhostTest {
         receivedAtEpochMs = 1_100L,
         kind = HsllValueKind.ESTIMATED,
         confidence = 0.8f,
+        uncertainty = 0.2f,
+        provenanceLabel = "camera-ppg-estimate",
         consentRef = consentRef
     )
 
