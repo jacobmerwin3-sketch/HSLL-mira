@@ -4,6 +4,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.security.MessageDigest
 import javax.crypto.Cipher
@@ -74,7 +75,7 @@ class NativeHseVault {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(
             Cipher.DECRYPT_MODE,
-            getOrCreateKey(expectedContext),
+            getExistingKey(expectedContext),
             GCMParameterSpec(TAG_BITS, envelope.nonce)
         )
         cipher.updateAAD(associatedData(expectedContext))
@@ -93,6 +94,10 @@ class NativeHseVault {
     @Synchronized
     fun hasEpochKey(context: Context): Boolean =
         loadKeyStore().containsAlias(aliasFor(context))
+
+    private fun getExistingKey(context: Context): SecretKey =
+        (loadKeyStore().getKey(aliasFor(context), null) as? SecretKey)
+            ?: throw GeneralSecurityException("No HSE key exists for this context and epoch")
 
     private fun getOrCreateKey(context: Context): SecretKey {
         val keyStore = loadKeyStore()
