@@ -8,7 +8,7 @@ Connect the Soulprint Android app to the user's own Health Connect records witho
 
 ## Included in this slice
 
-- Android 17 compile SDK (API 37) so the app can be built against the user's stated Android generation.
+- Android 17 compile SDK (API 37.0) using AGP 9.1.1, Gradle 9.3.1, and built-in Kotlin.
 - Target SDK remains API 36 while Android 17 target-behavior migration is tested. Raising compileSdk does not by itself opt into API 37 runtime behavior.
 - Health Connect client 1.1.0.
 - Read-only heart-rate permission, requested only after the user presses Connect.
@@ -40,4 +40,4 @@ The current ObservationStore is a development store and explicitly prohibits per
 
 ## Android 17 upgrade policy
 
-Compile against API 37. Keep targetSdk at 36 until Android 17 behavior changes are reviewed and the app passes device testing. Then raise targetSdk to 37 in a separate reviewed change. Do not flash or change the phone's operating system from this repository; app compatibility work does not install an OTA on the user's device.
+Compile against API 37.0 using the explicit minor API level in Gradle. Keep targetSdk at 36 until Android 17 behavior changes are reviewed and the app passes device testing. Then raise targetSdk to 37 in a separate reviewed change. Do not flash or change the phone's operating system from this repository; app compatibility work does not install an OTA on the user's device.
