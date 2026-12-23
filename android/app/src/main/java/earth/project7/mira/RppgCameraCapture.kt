@@ -42,9 +42,11 @@ fun RppgCameraCapture(
             val providerFuture = ProcessCameraProvider.getInstance(context)
             var provider: ProcessCameraProvider? = null
             var analysis: ImageAnalysis? = null
+            var disposed = false
 
             onStatus("Starting rear camera · place fingertip over lens and flash")
             providerFuture.addListener({
+                if (disposed) return@addListener
                 try {
                     provider = providerFuture.get()
                     val useCase = ImageAnalysis.Builder()
@@ -75,8 +77,9 @@ fun RppgCameraCapture(
 
             onDispose {
                 try {
+                    disposed = true
                     analysis?.clearAnalyzer()
-                    if (provider != null && analysis != null) provider?.unbind(analysis)
+                    analysis?.let { useCase -> provider?.unbind(useCase) }
                     provider?.let { it.unbindAll() }
                 } catch (_: Exception) {
                     // Camera may have been released by the lifecycle already.
