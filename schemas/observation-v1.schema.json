@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project7.earth/schemas/observation-v1.schema.json",
+  "title": "Project 7 Observation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "domain", "metric", "value", "unit", "source", "observedAt", "receivedAt", "state", "provenance"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "domain": { "enum": ["BIOLOGICAL", "ENVIRONMENTAL", "DIGITAL"] },
+    "metric": { "type": "string", "minLength": 1 },
+    "value": { "type": ["number", "string", "boolean", "null"] },
+    "unit": { "type": ["string", "null"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "providerVersion": { "type": ["string", "null"] }
+      }
+    },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "receivedAt": { "type": "string", "format": "date-time" },
+    "state": { "enum": ["CONNECTED", "DISCONNECTED", "PERMISSION_DENIED", "UNAVAILABLE", "ERROR", "STALE", "NOT_CONFIGURED"] },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "synthetic"],
+      "properties": {
+        "method": { "type": "string", "minLength": 1 },
+        "synthetic": { "type": "boolean" },
+        "consentReference": { "type": ["string", "null"] },
+        "quality": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "CONNECTED" } }, "required": ["state"] },
+      "then": { "properties": { "value": { "not": { "type": "null" } } } }
+    },
+    {
+      "if": { "properties": { "state": { "enum": ["DISCONNECTED", "PERMISSION_DENIED", "UNAVAILABLE", "ERROR", "NOT_CONFIGURED"] } }, "required": ["state"] },
+      "then": { "properties": { "value": { "type": "null" } } }
+    }
+  ]
+}
