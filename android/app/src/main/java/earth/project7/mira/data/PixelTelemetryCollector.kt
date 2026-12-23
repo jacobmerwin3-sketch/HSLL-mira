@@ -120,6 +120,12 @@ class PixelTelemetryCollector(private val context: Context) : SensorEventListene
         started = false
         sensorManager.unregisterListener(this)
         try { context.unregisterReceiver(batteryReceiver) } catch (_: IllegalArgumentException) { }
+        // Personal foreground readings are not retained after collection stops.
+        bio.clear()
+        envio.clear()
+        digital.clear()
+        energy.clear()
+        availableSensors.clear()
     }
 
     override fun onSensorChanged(event: SensorEvent) {
