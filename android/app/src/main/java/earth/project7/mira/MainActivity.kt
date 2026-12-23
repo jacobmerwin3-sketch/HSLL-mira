@@ -171,11 +171,15 @@ class MainActivity : ComponentActivity() {
                 appendLine("DIGITAL: ${telemetry.digital.toMap()}")
                 appendLine("ENERGY: ${telemetry.energy.toMap()}")
                 appendLine("Available hardware sensors: ${telemetry.availableSensors.toList()}")
-                appendLine("HEALTH CONNECT heart-rate records (user-authorized foreground snapshot):")
-                healthSamples.value.take(30).forEach { sample ->
-                    appendLine("${sample.beatsPerMinute} bpm | ${sample.measuredAt} | source=${sample.sourceApp}")
+                appendLine("SOULPRINT BIOLOGICAL observations from user-authorized Health Connect records:")
+                healthSamples.value.take(30).map { it.toObservation() }.forEach { observation ->
+                    appendLine(
+                        "${observation.metric}=${observation.value} ${observation.unit} | " +
+                            "state=${observation.state} | observedAt=${observation.observedAt} | " +
+                            "source=${observation.source.id} | provenance=${observation.provenance.method}"
+                    )
                 }
-                if (healthSamples.value.isEmpty()) appendLine("No Health Connect heart-rate samples currently loaded.")
+                if (healthSamples.value.isEmpty()) appendLine("No Health Connect observations currently loaded.")
             }
             geminiOutput.value = withContext(Dispatchers.IO) {
                 try {
