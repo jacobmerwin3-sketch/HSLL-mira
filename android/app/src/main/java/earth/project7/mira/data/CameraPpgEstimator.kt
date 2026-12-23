@@ -45,7 +45,8 @@ class CameraPpgEstimator(
         for (i in 1 until points.lastIndex) {
             val (time, value) = points[i]
             if (value >= threshold && value >= points[i - 1].second &&
-                value > points[i + 1].second && time - lastPeak >= minIntervalMs) {
+                value > points[i + 1].second &&
+                (lastPeak == Long.MIN_VALUE || time - lastPeak >= minIntervalMs)) {
                 peaks += time
                 lastPeak = time
             }
