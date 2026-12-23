@@ -26,14 +26,21 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import earth.project7.mira.data.GeminiNanoAnalyzer
+import earth.project7.mira.data.HealthConnectReader
 import earth.project7.mira.data.PixelTelemetryCollector
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class MainActivity : ComponentActivity() {
     private lateinit var telemetry: PixelTelemetryCollector
+    private lateinit var healthConnect: HealthConnectReader
     private val geminiOutput = mutableStateOf("Gemini Nano has not been checked.")
+    private val healthStatus = mutableStateOf("Health Connect has not been checked.")
+    private val healthSamples = mutableStateOf<List<HealthConnectReader.HeartRateSample>>(emptyList())
+
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
@@ -41,9 +48,21 @@ class MainActivity : ComponentActivity() {
         telemetry.start()
     }
 
+    private val healthPermissionLauncher = registerForActivityResult(
+        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()
+    ) { granted ->
+        if (healthConnect.readPermissions.all { it in granted }) {
+            readHealthConnectRecords()
+        } else {
+            healthSamples.value = emptyList()
+            healthStatus.value = "Heart-rate access was not granted. No Health Connect records were read."
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         telemetry = PixelTelemetryCollector(this)
+        healthConnect = HealthConnectReader(this)
         setContent {
             EarthMirrorApp(
                 bio = telemetry.bio,
@@ -52,8 +71,11 @@ class MainActivity : ComponentActivity() {
                 energy = telemetry.energy,
                 sensors = telemetry.availableSensors,
                 geminiOutput = geminiOutput.value,
+                healthStatus = healthStatus.value,
+                healthSamples = healthSamples.value,
                 onGrantPermissions = { requestSensorPermissions() },
-                onAnalyzeWithGemini = { analyzeWithGeminiNano() }
+                onAnalyzeWithGemini = { analyzeWithGeminiNano() },
+                onConnectHealth = { requestOrReadHealthConnect() }
             )
         }
     }
@@ -84,6 +106,55 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun requestOrReadHealthConnect() {
+        when (healthConnect.availability()) {
+            HealthConnectReader.Availability.PROVIDER_UPDATE_REQUIRED -> {
+                healthStatus.value = "Health Connect needs an update. Update it through Android settings or Google Play, then retry."
+                return
+            }
+            HealthConnectReader.Availability.UNAVAILABLE -> {
+                healthStatus.value = "Health Connect is unavailable on this device."
+                return
+            }
+            HealthConnectReader.Availability.AVAILABLE -> Unit
+        }
+        lifecycleScope.launch {
+            try {
+                val granted = healthConnect.grantedPermissions()
+                if (healthConnect.readPermissions.all { it in granted }) {
+                    readHealthConnectRecords()
+                } else {
+                    healthPermissionLauncher.launch(healthConnect.readPermissions)
+                }
+            } catch (error: Exception) {
+                healthStatus.value = "Could not check Health Connect permissions: ${error.message ?: error.javaClass.simpleName}"
+            }
+        }
+    }
+
+    private fun readHealthConnectRecords() {
+        lifecycleScope.launch {
+            healthStatus.value = "Reading authorized heart-rate records from the last 24 hours…"
+            try {
+                val samples = withContext(Dispatchers.IO) {
+                    healthConnect.readRecentHeartRate(hours = 24)
+                }
+                healthSamples.value = samples
+                healthStatus.value = if (samples.isEmpty()) {
+                    "Connected. No heart-rate records were found in the last 24 hours. This does not mean the sensor is broken."
+                } else {
+                    "Connected · ${samples.size} samples · newest record ${samples.first().measuredAt}"
+                }
+            } catch (error: SecurityException) {
+                healthSamples.value = emptyList()
+                healthStatus.value = "Health Connect access was denied or revoked. No records were retained."
+            } catch (error: Exception) {
+                healthSamples.value = emptyList()
+                healthStatus.value = "Health Connect read failed: ${error.message ?: error.javaClass.simpleName}"
+            }
+        }
+    }
+
     private fun analyzeWithGeminiNano() {
         lifecycleScope.launch {
             geminiOutput.value = "Checking on-device Gemini Nano availability…"
@@ -93,6 +164,11 @@ class MainActivity : ComponentActivity() {
                 appendLine("DIGITAL: ${telemetry.digital.toMap()}")
                 appendLine("ENERGY: ${telemetry.energy.toMap()}")
                 appendLine("Available hardware sensors: ${telemetry.availableSensors.toList()}")
+                appendLine("HEALTH CONNECT heart-rate records (user-authorized foreground snapshot):")
+                healthSamples.value.take(30).forEach { sample ->
+                    appendLine("${sample.beatsPerMinute} bpm | ${sample.measuredAt} | source=${sample.sourceApp}")
+                }
+                if (healthSamples.value.isEmpty()) appendLine("No Health Connect heart-rate samples currently loaded.")
             }
             geminiOutput.value = withContext(Dispatchers.IO) {
                 try {
@@ -113,8 +189,11 @@ private fun EarthMirrorApp(
     energy: Map<String, String>,
     sensors: List<String>,
     geminiOutput: String,
+    healthStatus: String,
+    healthSamples: List<HealthConnectReader.HeartRateSample>,
     onGrantPermissions: () -> Unit,
-    onAnalyzeWithGemini: () -> Unit
+    onAnalyzeWithGemini: () -> Unit,
+    onConnectHealth: () -> Unit
 ) {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -122,15 +201,33 @@ private fun EarthMirrorApp(
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Earth Mirror", style = MaterialTheme.typography.headlineLarge)
-                Text("Pixel live telemetry · foreground collection", style = MaterialTheme.typography.bodyMedium)
+                Text("Heartcore Soulprint", style = MaterialTheme.typography.headlineLarge)
+                Text("Pixel personal data plane · foreground-first collection", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = onGrantPermissions, modifier = Modifier.fillMaxWidth()) {
-                    Text("Grant activity and heart-rate sensor access")
+                    Text("Grant Android sensor permissions")
                 }
                 DomainCard("BIO · Biological", bio)
                 DomainCard("ENVIO · Environmental", envio)
                 DomainCard("DIGITAL · Device telemetry", digital)
                 DomainCard("ENERGY · Device power", energy)
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Health Connect · Read-only", style = MaterialTheme.typography.titleMedium)
+                        Text("Only heart-rate records are requested in this first slice. No background access or health-data upload.")
+                        Button(onClick = onConnectHealth, modifier = Modifier.fillMaxWidth()) {
+                            Text("Connect Health Connect / read recent records")
+                        }
+                        Text(healthStatus, style = MaterialTheme.typography.bodyMedium)
+                        val formatter = DateTimeFormatter.ofPattern("MMM d, HH:mm:ss")
+                            .withZone(ZoneId.systemDefault())
+                        healthSamples.take(10).forEach { sample ->
+                            Text(
+                                "${sample.beatsPerMinute} BPM · ${formatter.format(sample.measuredAt)} · ${sample.sourceApp}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Discovered hardware sensors (${sensors.size})", style = MaterialTheme.typography.titleMedium)
@@ -141,16 +238,16 @@ private fun EarthMirrorApp(
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Pixel AI · Gemini Nano", style = MaterialTheme.typography.titleMedium)
-                        Text("Run a local measurement-quality review on the current four-domain snapshot.")
+                        Text("Analyze the current foreground snapshot, including only the Health Connect records you have authorized and loaded.")
                         Button(onClick = onAnalyzeWithGemini, modifier = Modifier.fillMaxWidth()) {
-                            Text("Analyze readings with Gemini Nano")
+                            Text("Analyze Soulprint snapshot on-device")
                         }
                         Text(geminiOutput, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Text(
-                    "Collection and Gemini Nano analysis run locally in the foreground. No personal readings are persisted or transmitted. " +
-                        "Unavailable hardware and denied permissions remain unavailable; no values are fabricated.",
+                    "Health Connect samples remain in memory in this version. Gemini Nano runs through Android AICore when available. " +
+                        "No personal readings are uploaded or persisted. Missing sensors and denied permissions remain unavailable; no values are fabricated.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
