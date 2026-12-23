@@ -31,10 +31,7 @@ class HealthConnectGateway(context: Context) {
         )
 
         fun isAvailable(context: Context): Boolean =
-            HealthConnectClient.getSdkStatus(
-                context,
-                HealthConnectClient.DEFAULT_PROVIDER_PACKAGE_NAME
-            ) == HealthConnectClient.SDK_AVAILABLE
+            HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
     }
 
     private fun client(): HealthConnectClient? =
