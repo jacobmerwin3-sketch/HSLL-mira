@@ -4,7 +4,7 @@ An Android-first, privacy-first foundation for the **Soulprint personal identity
 
 > **Project boundary:** This repository's Android identity, principal, rights, provenance, observation, consent, and personal-data sovereignty work belongs to **Project Soulprint**. It is not the core implementation of Project 7's global age guarantee and platform separation initiative.
 
-> **Status:** Android 17 compile-SDK upgrade and a read-only Health Connect heart-rate integration are implemented on the `feat/heartcore-health-connect-android17` branch. CI and physical Pixel 10 Pro verification are pending. Health Connect readings are currently held in foreground memory only; no personal health records are persisted or uploaded by this slice. Remote agent transport, avatar runtime, and production security certification remain separate work.
+> **Status:** The Android 17 / API 37 compile-SDK upgrade is proposed on the `feat/heartcore-health-connect-android17` branch but is not currently build-verified: the CI runner's SDK repository did not provide the requested API 37 package. A safe fallback PR pins CI and `compileSdk` to stable Android 16 / API 36 so unit tests and APK assembly can run while API 37 availability is rechecked. The read-only Health Connect heart-rate integration remains foreground-only; no personal health records are persisted or uploaded by this slice. Physical Pixel 10 Pro verification, remote agent transport, avatar runtime, and production security certification remain outstanding.
 
 ## Project responsibilities
 
@@ -40,8 +40,8 @@ The canonical boundary is documented in [Project ownership and interface boundar
 
 ## Android and Health Connect status
 
-- Compile SDK: Android 17 / API 37.
-- Target SDK: API 36 until Android 17 runtime behavior changes pass the migration and device-verification gates.
+- Compile SDK: Android 16 / API 36 in the CI fallback; Android 17 / API 37 remains unverified until the SDK package is available.
+- Target SDK: API 36; no Android 17 target-SDK migration is claimed.
 - Health Connect: client 1.1.0; read-only heart-rate permission; bounded recent window; page-token traversal; source and timestamp retained.
 - No Health Connect history or background permission, no write permission, and no persistent personal health-data storage in this slice.
 - Gemini Nano runs locally through AICore when the device/model supports it; it is distinct from the consumer Gemini app/account.
