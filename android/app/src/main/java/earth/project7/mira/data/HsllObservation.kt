@@ -3,6 +3,10 @@ package earth.project7.mira.data
 enum class HsllDomain { BIOLOGICAL, ENVIRONMENTAL, DIGITAL }
 enum class HsllValueKind { MEASURED, ESTIMATED, INFERRED, SELF_REPORTED, SYNTHETIC }
 
+/**
+ * Canonical HSLL observation envelope. Provenance and uncertainty travel with the value;
+ * null means unknown, never zero. Every consumer must preserve this lineage.
+ */
 data class HsllObservation(
     val id: String,
     val domain: HsllDomain,
@@ -15,6 +19,8 @@ data class HsllObservation(
     val receivedAtEpochMs: Long,
     val kind: HsllValueKind,
     val confidence: Float?,
+    val uncertainty: Float?,
+    val provenanceLabel: String,
     val consentRef: String
 ) {
     init {
@@ -22,6 +28,8 @@ data class HsllObservation(
         require(sourceId.isNotBlank() && sourceType.isNotBlank())
         require(observedAtEpochMs > 0L && receivedAtEpochMs >= observedAtEpochMs)
         require(confidence == null || confidence in 0f..1f)
+        require(uncertainty == null || uncertainty in 0f..1f)
+        require(provenanceLabel.isNotBlank())
         require(consentRef.isNotBlank())
         require(value != null || unit == null) { "Missing data is never encoded as zero or given a unit." }
     }
