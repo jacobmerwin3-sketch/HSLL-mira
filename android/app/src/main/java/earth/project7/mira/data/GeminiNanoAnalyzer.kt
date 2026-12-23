@@ -37,7 +37,7 @@ object GeminiNanoAnalyzer {
                 "measurement of the person's biological, emotional, spiritual, or metaphysical energy. " +
                 "Do not invent a 'living legend energy score'. If a derived score is ever proposed, " +
                 "explain its formula, inputs, uncertainty, and limitations and label it as a non-medical " +
-                "estimate. Keep the result concise and actionable.\\n\\n$snapshot"
+                "estimate. Keep the result concise and actionable.\n\n$snapshot"
         )
         return response.candidates.firstOrNull()?.text
             ?: "Gemini Nano returned no text."
