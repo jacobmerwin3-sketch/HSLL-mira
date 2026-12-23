@@ -33,6 +33,7 @@ import earth.project7.mira.domain.AgentPrincipalRegistry
 import earth.project7.mira.domain.PrincipalKind
 import earth.project7.mira.ui.PixelLivePulseCard
 import earth.project7.mira.ui.GeminiNanoPulseCard
+import earth.project7.mira.ui.MiraSettingsCard
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -81,6 +82,8 @@ private fun EarthMirrorApp() {
                     "Your personal twin is designed to remain under your authority. No provider receives its full context by default.",
                     style = MaterialTheme.typography.bodyMedium
                 )
+
+                MiraSettingsCard()
 
                 Text("AI identities", style = MaterialTheme.typography.titleLarge)
                 principals.filter { it.kind == PrincipalKind.AI_AGENT }.forEach { principal ->
