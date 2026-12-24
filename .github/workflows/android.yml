@@ -1,16 +1,17 @@
-name: Android CI
+name: Mira Android source tests (non-deploying)
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, "feat/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  android:
+  android-source-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -23,17 +24,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-      - name: Run Android unit tests
+          gradle-version: '8.11.1'
+      - name: Run Android source unit tests only
         working-directory: android
         run: gradle testDebugUnitTest
-      - name: Assemble installable debug APK
-        working-directory: android
-        run: gradle assembleDebug
-      - name: Upload Pixel-installable APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: project7-earth-mirror-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14

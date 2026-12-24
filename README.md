@@ -43,3 +43,9 @@ This repository is research and integration source, not a deployed service. No l
 The strict cloud-only CI workflow runs source-level unit tests only. It does not assemble or publish installable APKs.
 
 See [Architecture](docs/ARCHITECTURE.md), [Data Contract](docs/DATA_CONTRACT.md), [Privacy & Consent](docs/PRIVACY_CONSENT.md), and [Roadmap](docs/ROADMAP.md).
+
+## Binding HSLL deployment decision — strict cloud-only
+
+The later HSLL master directive supersedes the Android-first research direction above: **HSLL deployment is cloud-only; no Pixel APK, app installation, local daemon, background sensor service, or local camera/microphone capture is part of the selected deployment.** This repository is retained as source research and contract-test material. Its Android source is not an authorized production data path.
+
+A Pixel camera, microphone, Health Connect, or sensor feed is unavailable to HSLL unless an existing provider exposes it through a supported cloud API or a user-selected cloud export with explicit authorization. Do not infer a live connection from this repository's code or CI. CI validates source tests only and does not package an installable APK.
