@@ -78,7 +78,10 @@ class MainActivity : ComponentActivity() {
                 onStartTelemetry = { requestSensorPermissions() },
                 onStopTelemetry = { stopLocalTelemetry() },
                 onAnalyzeWithGemini = { analyzeWithGeminiNano() },
-                onConnectHealth = { requestOrReadHealthConnect() }
+                onConnectHealth = { requestOrReadHealthConnect() },
+                onOpenMediaConsent = {
+                    startActivity(Intent(this@MainActivity, PixelMediaConsentActivity::class.java))
+                }
             )
         }
     }
@@ -219,7 +222,8 @@ private fun EarthMirrorApp(
     onStartTelemetry: () -> Unit,
     onStopTelemetry: () -> Unit,
     onAnalyzeWithGemini: () -> Unit,
-    onConnectHealth: () -> Unit
+    onConnectHealth: () -> Unit,
+    onOpenMediaConsent: () -> Unit
 ) {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -229,7 +233,7 @@ private fun EarthMirrorApp(
             ) {
                 Text("Heartcore Soulprint", style = MaterialTheme.typography.headlineLarge)
                 Text("Pixel personal data plane · foreground-first collection", style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = { startActivity(Intent(this@MainActivity, PixelMediaConsentActivity::class.java)) }, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onOpenMediaConsent, modifier = Modifier.fillMaxWidth()) {
                     Text("Open camera + microphone consent controls")
                 }
                 if (telemetryActive) {
