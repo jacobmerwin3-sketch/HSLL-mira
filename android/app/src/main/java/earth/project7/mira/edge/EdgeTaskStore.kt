@@ -4,7 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import java.security.SecureRandom
 
 enum class EdgeTaskState { QUEUED, RUNNING, COMPLETE, CANCELLED, EXPIRED }
 
@@ -37,12 +36,11 @@ class EdgeTaskStore(context: Context) {
         require(payload.isNotEmpty() && payload.size <= MAX_PAYLOAD_BYTES)
         require(expiresAtEpochMs > System.currentTimeMillis())
         val db = helper.writableDatabase
-        val nonce = ByteArray(12).also(SecureRandom()::nextBytes)
         val aad = jobId.toByteArray(Charsets.UTF_8)
         val sealed = crypto.seal(payload, aad)
         val values = ContentValues().apply {
             put("job_id", jobId)
-            put("nonce", nonce)
+            put("nonce", sealed.nonce)
             put("ciphertext", sealed.ciphertext)
             put("expires_at", expiresAtEpochMs)
             put("state", EdgeTaskState.QUEUED.name)
