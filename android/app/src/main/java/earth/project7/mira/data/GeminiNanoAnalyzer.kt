@@ -39,6 +39,7 @@ object GeminiNanoAnalyzer {
                 "explain its formula, inputs, uncertainty, and limitations and label it as a non-medical " +
                 "estimate. Keep the result concise and actionable.\n\n$snapshot"
         )
-        return response.candidates.firstOrNull()?.text ?: "Gemini Nano returned no text."
+        return response.candidates.firstOrNull()?.text
+            ?: "Gemini Nano returned no text."
     }
 }
