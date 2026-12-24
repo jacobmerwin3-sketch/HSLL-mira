@@ -4,9 +4,9 @@ This repository preserves Soulprint identity, provenance, consent, and Mira expe
 
 ## Binding deployment decision
 
-**STRICT CLOUD-ONLY. No HSLL installation on Pixel.** The selected deployment does not use an APK, sideload, local daemon, background sensor process, local camera/microphone capture, accessibility service, notification listener, VPN, private Android API, or permission bypass.
+**HYBRID, DEVICE-SPECIFIC ARCHITECTURE.** HSLL's owner-controlled cloud coordinates authorized services; a separately enrolled device-side layer may process supported Pixel capabilities locally. Device access requires documented Android APIs, per-device capability discovery, explicit runtime permission, purpose-bound and revocable consent, provenance, and security review. The integration layer does not rewrite Google's proprietary Pixel AI or bypass platform controls.
 
-HSLL may ingest only through supported provider cloud APIs or user-selected cloud exports with explicit, purpose-bound, revocable authorization. Data available only inside a local Android database or device sensor boundary is unavailable in this deployment. Missing sources must be reported as unavailable; never fabricate or imply a live feed.
+Cloud-only provider APIs and user-selected exports remain valid ingestion paths. Data available only inside a local Android database or sensor boundary is unavailable unless a separately authorized supported device integration is enabled. Never claim a source is connected without authenticated, validated evidence. Camera and microphone are separate, default-off capabilities with visible indicators and an immediate stop control.
 
 ## Project boundaries
 
@@ -20,14 +20,14 @@ The canonical boundary is documented in [Project ownership and interface boundar
 
 ## Repository contents
 
-- Kotlin/Android sources are retained as research and contract-test material only. They are not a production deployment target.
+- Kotlin/Android sources are retained as research and contract-test material until their individual device permissions, capability checks, tests, and release gates are reviewed. They are not automatically a production deployment target.
 - Mira UI and agent experience code may be hosted in cloud infrastructure after security review.
 - PPG and local media experiments use synthetic/source-level tests only; passing those tests does not establish live Pixel sensor access.
 - Provider integrations require real OAuth client configuration, owner authorization, provider-supported scopes, and verified provenance before any personal data is retrieved.
 
 ## Engineering and privacy invariants
 
-1. Never claim a source is connected unless an authenticated provider response has been verified.
+1. Never claim a source is connected unless an authenticated provider or device response has been verified.
 2. Every observation carries source, observed time, retrieval time, units, evidence class, freshness, and provenance.
 3. Measured, reported, inferred, simulated, and unknown values remain distinct.
 4. Consent is explicit, granular, purpose-bound, expiring, and revocable.
@@ -40,6 +40,6 @@ The canonical boundary is documented in [Project ownership and interface boundar
 
 This repository is research and integration source, not a deployed service. No live Pixel sensor feed, Google Health authorization, production provider adapter, remote agent transport, or production Mira runtime is claimed here.
 
-The strict cloud-only CI workflow runs source-level unit tests only. It does not assemble or publish installable APKs.
+The CI workflow runs source-level tests only. It does not by itself certify physical-device behavior or authorize an installable release.
 
 See [Architecture](docs/ARCHITECTURE.md), [Data Contract](docs/DATA_CONTRACT.md), [Privacy & Consent](docs/PRIVACY_CONSENT.md), and [Roadmap](docs/ROADMAP.md).
