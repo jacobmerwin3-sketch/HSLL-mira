@@ -49,7 +49,7 @@ class PixelMediaConsentActivity : ComponentActivity() {
         } else {
             val brightness = calculateBrightness(bitmap)
             bitmap.recycle()
-            "One-shot camera context processed locally · brightness index \${"%.1f".format(brightness)} / 255. Image discarded."
+            "One-shot camera context processed locally · brightness index ${"%.1f".format(brightness)} / 255. Image discarded."
         }
     }
 
@@ -101,7 +101,7 @@ class PixelMediaConsentActivity : ComponentActivity() {
                 val db = prefs.getFloat(PixelMediaTelemetryService.KEY_DBFS, Float.NaN)
                 val captured = prefs.getLong(PixelMediaTelemetryService.KEY_CAPTURED_AT, 0L)
                 level.value = if (db.isNaN() || captured == 0L) "No sound-level sample yet."
-                    else "Sound level: \${"%.1f".format(db)} dBFS · updated \${((System.currentTimeMillis() - captured) / 1000)}s ago"
+                    else "Sound level: ${"%.1f".format(db)} dBFS · updated ${((System.currentTimeMillis() - captured) / 1000)}s ago"
                 delay(1000)
             }
         }
@@ -120,7 +120,7 @@ class PixelMediaConsentActivity : ComponentActivity() {
             ContextCompat.startForegroundService(this, intent)
             status.value = "Starting microphone service…"
         } catch (error: Exception) {
-            status.value = "Could not start microphone service: \${error.message ?: error.javaClass.simpleName}"
+            status.value = "Could not start microphone service: ${error.message ?: error.javaClass.simpleName}"
         }
     }
 
