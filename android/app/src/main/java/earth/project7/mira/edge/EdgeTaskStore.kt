@@ -25,6 +25,7 @@ class EdgeTaskStore(context: Context) {
     private val helper = QueueDb(context.applicationContext)
 
     init {
+        helper.setWriteAheadLoggingEnabled(true)
         helper.writableDatabase.execSQL(
             "UPDATE edge_tasks SET state='QUEUED' WHERE state='RUNNING'"
         )
@@ -126,7 +127,6 @@ class EdgeTaskStore(context: Context) {
                 )"""
             )
             db.execSQL("CREATE INDEX edge_tasks_state_created ON edge_tasks(state, created_at)")
-            db.enableWriteAheadLogging()
         }
 
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
