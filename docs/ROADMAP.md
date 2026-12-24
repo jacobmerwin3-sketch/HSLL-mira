@@ -1,54 +1,53 @@
-# HSLL Cloud-Only Pixel/Soulprint Roadmap
+# HSLL Hybrid Sensing Roadmap
 
-## Binding deployment constraint
+## M0 — Contracts and design
+- [x] Hybrid edge/cloud architecture
+- [x] Five sensing engine boundaries
+- [x] Observation, evidence, consent, and provenance contract
+- [x] OpenAPI draft
+- [x] Threat model and deployment gates
+- [ ] Domain model and unit tests
 
-HSLL remains **strict cloud-only on the Pixel**: no HSLL APK, sideload, local daemon, background sensor process, local camera/microphone capture, accessibility service, notification listener, VPN, private Android API, or permission bypass.
+## M1 — Android sensing foundation
+- Compose onboarding, source dashboard, consent center, diagnostics
+- Runtime sensor capability discovery
+- CameraX foreground session shell
+- Opt-in microphone session shell
+- SensorManager adapters for supported motion/light/pressure hardware
+- Health Connect read-only adapter with per-data-type permissions
+- Device-state adapters using supported Android APIs
+- No live upload until cloud authorization and HSE validation exist
 
-The Pixel is a source device, not an HSLL runtime. HSLL may receive data only through a supported provider cloud API or a user-selected cloud export, after explicit, purpose-bound, revocable authorization. If a signal exists only inside a device sensor or local Android database, mark it `UNAVAILABLE_UNDER_CLOUD_ONLY`; do not simulate, infer, or imply a live feed.
+## M2 — Edge signal processing
+- Camera pulse research estimator with motion, exposure, tracking, and signal-quality gates
+- Audio feature extraction with raw audio discarded by default
+- Motion and environmental feature normalization
+- Battery, thermal, privacy-indicator, and background-policy testing
+- Synthetic fixtures clearly labeled and separated from live source state
 
-## M0 — Cloud contract and security foundation
-- [x] Observation/source-state contract
-- [x] Privacy and consent baseline
-- [x] Threat model and repository boundary
-- [ ] Versioned provider-ingestion API contract
-- [ ] OAuth/OIDC identity and consent binding design
-- [ ] Tenant isolation, audit events, expiry, revocation, replay defense
-- [ ] Contract tests for unavailable, denied, stale, and revoked sources
+## M3 — HSE cloud ingestion
+- API gateway, identity, device enrollment, consent registry
+- Signed envelopes, idempotency, replay defense, rate limits
+- Tenant-isolated encrypted observation store and audit ledger
+- Revocation, export, deletion, retention, and device unlinking workflows
 
-## M1 — Authorized cloud ingestion
-- Provider registry with explicit capability declarations
-- OAuth authorization-code flow with PKCE where supported
-- Least-privilege scopes and per-source/per-purpose consent
-- Signed ingestion envelopes with source, observed time, retrieval time, units, evidence class, freshness, and provenance
-- Idempotency keys, replay protection, rate limits, and audit trail
-- No credentials or private keys committed to source control
+## M4 — Soulprint intelligence
+- Provenance graph and source registry
+- Personal baseline and temporal features
+- Measured/reported/inferred distinctions and uncertainty
+- Owner-controlled summaries and context packages
 
-## M2 — Pixel-compatible provider sources
-- Discover only provider APIs that expose the requested data in the cloud
-- Support user-selected exports from services that provide a documented export mechanism
-- Verify actual provider response and source provenance before showing a connected state
-- Health Connect is device-local; it is not a cloud endpoint that HSLL can query directly under this deployment constraint
-- Pixel camera/flash rPPG and ambient microphone sensing are unavailable without an authorized on-device capture client; do not claim these are active
-- If a supported provider does not expose a requested metric, show `UNAVAILABLE` with the reason
+## M5 — Mira and authorized agent coordination
+- Personal experience and Energy House visualization
+- Per-connector identity, destination consent, expiry, and audit
+- Minimum-necessary context sharing; no implied access to Gemini internals
 
-## M3 — Soulprint and Heartcore
-- Map validated provider observations into Soulprint with clear measured/reported/inferred distinctions
-- Keep raw provider payloads compartmentalized and minimize retention
-- Apply consent before every read, transformation, model context, and onward disclosure
-- Owner-controlled export, deletion, expiry, and revocation
-
-## M4 — HSE and agent coordination
-- Implement authenticated service identities and signed messages
-- Enforce purpose, destination, expiry, replay defense, audit, and revocation
-- Keep ChatGPT, Gemini, and other providers as distinct principals
-- Use only documented provider interfaces; no private Gemini app access or device takeover
-- Run threat-model and isolation tests before enabling any external agent route
-
-## M5 — Mira / Energy House experience
-- Cloud-hosted personal AI experience and user-controlled settings
-- Visualize only validated observations with source and freshness labels
-- Keep unknown/unavailable data visibly unknown
-- No claim of continuous sensing without a real, authorized source
+## M6 — Pilot and production
+- Real Pixel device test matrix
+- Owner-authorized test account and verified provider/device permissions
+- Security review, privacy disclosures, policy review, incident response, backups, key rotation, and penetration test
+- Production deployment only after all release gates pass
 
 ## Definition of done
-A milestone is complete only when code exists, automated tests pass, provider authorization is exercised with a real test account, and source provenance is verified. A successful cloud build does not prove Pixel sensor access. No live Pixel feed, provider connection, or production deployment is claimed until independently verified.
+
+A milestone requires implemented code, automated tests, and real-device or live-cloud verification where applicable. Documentation or mockups alone do not establish runtime integration. Never claim a live sensor, connected provider, cloud deployment, or clinical-grade measurement without evidence.
