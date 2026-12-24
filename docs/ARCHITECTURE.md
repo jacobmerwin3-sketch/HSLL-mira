@@ -1,53 +1,80 @@
-# Architecture
+# HSLL Cloud-Only Architecture
 
-## Current foundation
+## Binding deployment model
 
-Project 7 is organized as a local-first Android application with domain contracts isolated from platform adapters. The Android app is the first executable client; HSLL/HSE transport is a future separately reviewed service boundary, not an assumed capability.
+HSLL is a cloud service. **No HSLL software is installed or run on the Pixel.** The Pixel remains the user's device and may provide data only through supported provider cloud APIs or user-selected cloud exports that the user explicitly authorizes.
+
+This architecture does not use an APK, sideload, local daemon, background sensor process, local camera/microphone capture, accessibility service, notification listener, VPN, private Android API, or permission bypass.
+
+A device-local signal is not automatically a cloud source. Health Connect stores health data on-device; it does not provide HSLL with a general remote cloud endpoint. Pixel camera/flash rPPG and ambient audio capture require an on-device capture component and therefore are outside the current strict cloud-only deployment. Report those capabilities as unavailable rather than implying access.
+
+## Service topology
 
 ```text
-Android UI (Jetpack Compose)
+Pixel / Google / other provider
         |
-Application / use cases
+        | documented cloud API or user-selected export
+        | explicit OAuth / purpose-bound consent
+        v
+HSLL API Gateway
         |
-Domain contracts ------------------- Versioned JSON schema
+        v
+Identity + Consent + Tenant Policy
         |
-Repository interfaces
-   |                 |
-Local storage     Platform adapters
-                  |-- Health Connect (future, permission-gated)
-                  |-- Android sensors (future, capability-gated)
-                  |-- Environment providers (future, explicit source)
-                  |-- Digital activity providers (future, explicit source)
-
-Future boundary: HSLL/HSE authenticated message transport
-(not implemented; no agent network connection is implied)
+        v
+HSE Ingestion Validation
+        |
+        +--> Provenance / Source Registry
+        |
+        +--> Encrypted Observation Store
+        |
+        +--> Audit + Revocation Ledger
+        |
+        v
+Soulprint Context Service
+        |
+        v
+Mira / authorized AI connectors
 ```
 
-## Module boundaries
+No direct connection to Pixel sensors, Android private interfaces, or Gemini app internals is implied.
 
-- **domain**: immutable observation and source-state models; no Android dependencies.
-- **data**: repositories, serialization, local persistence, provenance validation.
-- **platform**: Android/Health Connect adapters. Adapters must report unavailable or denied states honestly.
-- **app**: navigation, dashboard, consent UI, and user-facing status.
-- **integration**: future agent and external-provider adapters, disabled until independently authorized.
+## Service boundaries
 
-## Data flow
+- **API Gateway:** TLS termination, request validation, rate limits, idempotency, abuse controls.
+- **Identity:** authenticate users and provider grants; derive tenant identity from verified credentials, never request bodies.
+- **Consent Policy:** check subject, source, metric, purpose, destination, expiry, and revocation for every operation.
+- **Provider Adapters:** call only documented cloud APIs or ingest user-selected exports; expose capability and freshness metadata.
+- **HSE:** validate signatures, authorization, schema, replay windows, tenant binding, and destination policy before persistence or disclosure.
+- **Observation Store:** encrypted, retention-limited records with immutable provenance references.
+- **Soulprint:** distinguish measured, provider-reported, inferred, simulated, and unknown values.
+- **Mira / AI Connectors:** receive only the minimum authorized context; providers remain distinct principals.
 
-1. A provider reports its availability and authorization state.
-2. An adapter obtains a reading only after the platform grants the required permission.
-3. The adapter attaches source identity, timestamp, unit, quality, and provenance.
-4. Domain validation rejects malformed or untraceable observations.
-5. Local storage persists only data covered by active consent.
-6. UI labels the source and freshness; no synthetic values are presented as live.
+## Observation contract
 
-## Security boundaries
+Every observation must carry:
+- source provider and source account identifier (pseudonymous where possible)
+- metric name and unit
+- observed timestamp and retrieval timestamp
+- evidence class: measured, reported, inferred, simulated, or unknown
+- freshness and quality/confidence metadata when supplied by the source
+- provenance reference and transformation history
+- consent/grant reference and intended purpose
 
-- Android Keystore is the intended location for device-held cryptographic keys.
-- Do not export private keys or place secrets in source control.
-- Network transport must use authenticated TLS and a documented message protocol.
-- Future HSLL/HSE messages require identity binding, authorization, replay protection, expiry, audit events, and revocation.
-- No claim of end-to-end encryption or secure agent messaging is made until implemented and independently tested.
+A missing provider response is not zero. Distinguish `DISCONNECTED`, `PERMISSION_DENIED`, `UNAVAILABLE`, `UNAVAILABLE_UNDER_CLOUD_ONLY`, `ERROR`, `REVOKED`, and `STALE`.
 
-## Failure semantics
+## Security requirements
 
-A provider failure is data, not a zero reading. Distinguish `DISCONNECTED`, `PERMISSION_DENIED`, `UNAVAILABLE`, `ERROR`, and `STALE`. Never silently substitute cached or synthetic values for a current reading.
+- TLS in transit; envelope encryption at rest with HSE-managed key custody
+- Short-lived OAuth tokens stored in a secrets manager, never source control
+- PKCE for supported authorization-code flows
+- Tenant isolation enforced server-side
+- Signed, expiring ingestion envelopes and replay protection
+- Purpose-bound, least-privilege, revocable grants
+- Audit events for reads, transformations, exports, and onward disclosures
+- Data minimization, retention limits, and owner-controlled deletion/export
+- Project 7 receives only a minimal age-eligibility proof explicitly authorized by the person, never raw identity or full Soulprint data
+
+## Deployment status
+
+This document specifies target architecture, not a deployed system. No production API, live provider authorization, encrypted production store, remote agent transport, or Pixel sensor feed is claimed until code, tests, and live verification exist.
