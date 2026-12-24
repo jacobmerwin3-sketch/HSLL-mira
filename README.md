@@ -28,7 +28,7 @@ The canonical boundary is documented in [Project ownership and interface boundar
 
 ## Repository contents
 
-- Kotlin/Android sources are retained as research and contract-test material until separately reviewed and approved; they are not a production deployment target.
+- `android/` contains the existing Jetpack Compose companion plus the new Pixel-local edge runtime: device capability discovery, Android Keystore AES-256-GCM encryption, a SQLite WAL task queue, idempotent job IDs, and restart recovery. This is an early development build, not a production deployment.
 - Mira UI and agent experience code may be hosted in cloud infrastructure after security review.
 - PPG and local media experiments use synthetic/source-level tests only; passing those tests does not establish live Pixel sensor access.
 - Provider integrations require real OAuth client configuration, owner authorization, provider-supported scopes, and verified provenance before any personal data is retrieved.
@@ -49,6 +49,11 @@ The canonical boundary is documented in [Project ownership and interface boundar
 
 This repository is research and integration source, not a deployed service. No live Pixel sensor feed, Google Health authorization, production provider adapter, remote agent transport, or production Mira runtime is claimed here.
 
-The CI workflow runs source-level tests only. It does not establish physical-device validation or production deployment, and it does not assemble or publish installable APKs.
+The Android CI workflow runs Gradle unit tests and assembles a debug APK artifact. CI success does not establish physical-device validation, hardware-backed key assurance, sensor authorization, or production deployment.
 
 See [Architecture](docs/ARCHITECTURE.md), [Data Contract](docs/DATA_CONTRACT.md), [Privacy & Consent](docs/PRIVACY_CONSENT.md), and [Roadmap](docs/ROADMAP.md).
+
+
+## Pixel edge runtime implementation (development branch)
+
+See [Pixel edge runtime](docs/PIXEL-EDGE-RUNTIME.md) for the implementation boundary and validation checklist. The companion currently initializes a local encrypted queue and displays capabilities discovered from the running device. It does not read body sensors, connect to the cloud broker, run autonomous agents, or transmit personal data. The device receipt key currently uses Android Keystore P-256 ECDSA; it is not a substitute for the owner-held Ed25519 manifest signing key required by the wider HSLL protocol.

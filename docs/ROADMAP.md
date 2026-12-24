@@ -6,13 +6,16 @@
 - [x] Privacy and consent baseline
 - [x] Threat model and roadmap
 - [ ] Kotlin domain model and unit tests
-- [ ] Android shell and build verification
+- [x] Existing Compose Android shell extended with Pixel capability panel and local queue integration
+- [ ] Android build verification and Pixel installation smoke test
 
 ## M1 — Local Android demonstrator
-- Compose dashboard showing source states and clearly labeled synthetic fixtures
-- Local persistence with schema migration strategy
-- Consent settings and source diagnostics
-- Pixel device installation and smoke test
+- [x] Compose dashboard showing source states and clearly labeled synthetic fixtures
+- [x] Encrypted SQLite WAL queue with idempotent job IDs and restart recovery (initial implementation)
+- [x] Per-device capability snapshot and Keystore key status display
+- [ ] Versioned database migrations and queue instrumentation tests
+- [ ] Consent settings and source diagnostics
+- [ ] Pixel device installation and smoke test
 
 ## M2 — Authorized device data
 - Health Connect availability and permission flow
