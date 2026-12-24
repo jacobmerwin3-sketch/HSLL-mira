@@ -41,11 +41,15 @@ jobs:
         run: gradle testDebugUnitTest
       - name: Run Android Keystore instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub standard Linux runners may lack nested virtualization/KVM.
+          # The emulator's software CPU backend requires this opt-in flag.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 36
           target: google_apis
           arch: x86_64
-          disable-linux-hardware-acceleration: false
+          disable-linux-hw-accel: true
           working-directory: android
           script: gradle connectedDebugAndroidTest
 
