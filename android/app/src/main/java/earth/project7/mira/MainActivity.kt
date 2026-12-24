@@ -49,7 +49,15 @@ class MainActivity : ComponentActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
-        startLocalTelemetry()
+        val hasHealthForegroundPrerequisite =
+            (Build.VERSION.SDK_INT >= 29 &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED) ||
+            ContextCompat.checkSelfPermission(
+                this,
+                if (Build.VERSION.SDK_INT >= 36) HEALTH_READ_HEART_RATE else Manifest.permission.BODY_SENSORS
+            ) == PackageManager.PERMISSION_GRANTED
+        if (hasHealthForegroundPrerequisite) startLocalTelemetry()
+        else telemetryActive.value = false
     }
 
     private val healthPermissionLauncher = registerForActivityResult(
