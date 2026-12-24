@@ -1,0 +1,147 @@
+openapi: 3.1.0
+info:
+  title: HSLL Sensing Gateway API
+  version: 1.0.0-draft
+  description: Draft contract for authorized device sensing, consent, and Soulprint observations.
+servers:
+  - url: https://api.example.invalid
+    description: Placeholder; replace only after a real environment is provisioned.
+security:
+  - bearerAuth: []
+paths:
+  /v1/devices/enroll:
+    post:
+      summary: Enroll a device with a one-time challenge
+      responses:
+        '201': { description: Device enrolled }
+        '401': { description: Invalid enrollment proof }
+  /v1/consents/grants:
+    get:
+      summary: List the authenticated user's consent grants
+      responses:
+        '200': { description: Grants returned }
+    post:
+      summary: Create a purpose-bound data grant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentGrantRequest'
+      responses:
+        '201': { description: Grant created }
+        '400': { description: Invalid or overbroad grant }
+  /v1/consents/grants/{grantId}:
+    delete:
+      summary: Revoke a grant
+      parameters:
+        - in: path
+          name: grantId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Revocation accepted }
+        '404': { description: Grant not found }
+  /v1/observations:batch:
+    post:
+      summary: Submit signed observation envelopes
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 16, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schema_version, observations]
+              properties:
+                schema_version: { type: string }
+                observations:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items: { $ref: '#/components/schemas/Observation' }
+      responses:
+        '202': { description: Accepted for validation and ingestion }
+        '400': { description: Schema or provenance validation failed }
+        '403': { description: Consent, purpose, tenant, or signature denied }
+        '409': { description: Replay or idempotency conflict }
+  /v1/sources/status:
+    get:
+      summary: Read source capability and verified connection status
+      responses:
+        '200': { description: Source status returned }
+  /v1/soulprint/summary:
+    get:
+      summary: Retrieve authorized derived insights with provenance
+      responses:
+        '200': { description: Summary returned }
+        '403': { description: Required purpose grant missing }
+  /v1/export-requests:
+    post:
+      summary: Request an owner-controlled export
+      responses:
+        '202': { description: Export queued }
+  /v1/data/{scope}:
+    delete:
+      summary: Request deletion for an authorized data scope
+      parameters:
+        - in: path
+          name: scope
+          required: true
+          schema: { type: string }
+      responses:
+        '202': { description: Deletion workflow queued }
+  /v1/ai-context-requests:
+    post:
+      summary: Create a narrow, expiring AI context package
+      responses:
+        '201': { description: Context package created }
+        '403': { description: Connector destination not authorized }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ConsentGrantRequest:
+      type: object
+      additionalProperties: false
+      required: [source_id, metrics, purpose, destination, expires_at, retention]
+      properties:
+        source_id: { type: string }
+        metrics: { type: array, minItems: 1, items: { type: string } }
+        purpose: { type: string, enum: [personal_wellness, personal_context, device_diagnostics, research] }
+        destination: { type: string }
+        expires_at: { type: string, format: date-time }
+        retention: { type: string, enum: [session, 24h, 30d, 1y, owner_managed] }
+        raw_media_allowed: { type: boolean, default: false }
+    Observation:
+      type: object
+      additionalProperties: false
+      required: [event_id, schema_version, device_id, source_id, metric, observed_at, captured_at, evidence_class, consent_grant_id, purpose, provenance, signature]
+      properties:
+        event_id: { type: string, format: uuid }
+        schema_version: { type: string }
+        device_id: { type: string }
+        source_id: { type: string }
+        metric: { type: string }
+        value: {}
+        feature_ref: { type: string }
+        unit: { type: string }
+        observed_at: { type: string, format: date-time }
+        captured_at: { type: string, format: date-time }
+        evidence_class:
+          type: string
+          enum: [measured, provider_reported, user_reported, inferred, simulated, unknown]
+        quality: { type: number, minimum: 0, maximum: 1 }
+        uncertainty: { type: number, minimum: 0 }
+        model_version: { type: string }
+        consent_grant_id: { type: string, format: uuid }
+        purpose: { type: string }
+        provenance: { type: object }
+        signature: { type: string }
