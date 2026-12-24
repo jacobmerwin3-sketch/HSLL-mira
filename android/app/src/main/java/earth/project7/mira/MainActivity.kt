@@ -2,6 +2,7 @@ package earth.project7.mira
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -24,10 +25,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.startForegroundService
 import androidx.lifecycle.lifecycleScope
 import earth.project7.mira.data.GeminiNanoAnalyzer
 import earth.project7.mira.data.HealthConnectReader
 import earth.project7.mira.data.PixelTelemetryCollector
+import earth.project7.mira.data.PixelTelemetryRuntime
+import earth.project7.mira.service.PixelCollectionService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,7 +65,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        telemetry = PixelTelemetryCollector(this)
+        telemetry = PixelTelemetryRuntime.collector(this)
         healthConnect = HealthConnectReader(this)
         setContent {
             EarthMirrorApp(
@@ -82,20 +86,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        telemetryActive.value = PixelCollectionService.running
+    }
+
     override fun onStop() {
-        stopLocalTelemetry()
         healthSamples.value = emptyList()
         healthStatus.value = "Health Connect snapshot cleared when the app left the foreground. Reconnect to read again."
         super.onStop()
     }
 
     private fun startLocalTelemetry() {
-        telemetry.start()
+        val serviceIntent = Intent(this, PixelCollectionService::class.java)
+            .setAction(PixelCollectionService.ACTION_START)
+        startForegroundService(this, serviceIntent)
         telemetryActive.value = true
     }
 
     private fun stopLocalTelemetry() {
-        if (::telemetry.isInitialized) telemetry.stop()
+        stopService(Intent(this, PixelCollectionService::class.java))
         telemetryActive.value = false
     }
 
@@ -227,7 +237,7 @@ private fun EarthMirrorApp(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("Heartcore Soulprint", style = MaterialTheme.typography.headlineLarge)
-                Text("Pixel personal data plane · foreground-first collection", style = MaterialTheme.typography.bodyMedium)
+                Text("Pixel personal data plane · visible foreground-service collection", style = MaterialTheme.typography.bodyMedium)
                 if (telemetryActive) {
                     Button(onClick = onStopTelemetry, modifier = Modifier.fillMaxWidth()) {
                         Text("Stop local Pixel telemetry")
@@ -277,8 +287,8 @@ private fun EarthMirrorApp(
                     }
                 }
                 Text(
-                    "Pixel telemetry runs only after you start it and stops when the app leaves the foreground. " +
-                        "Health Connect samples remain in memory in this version. Gemini Nano runs through Android AICore when available. " +
+                    "Pixel telemetry runs in a visible, owner-started Android foreground service and remains active after the app is backgrounded, subject to OS sensor and permission limits. " +
+                        "Health Connect samples remain in memory and are read on demand. Gemini Nano runs through Android AICore when available. " +
                         "No personal readings are uploaded or persisted. Missing sensors and denied permissions remain unavailable; no values are fabricated.",
                     style = MaterialTheme.typography.bodySmall
                 )
