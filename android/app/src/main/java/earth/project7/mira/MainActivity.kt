@@ -11,15 +11,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import earth.project7.mira.data.SourceRegistry
 import earth.project7.mira.domain.AgentPrincipalRegistry
 import earth.project7.mira.domain.PrincipalKind
+import earth.project7.mira.platform.PixelCapabilitySnapshot
+import earth.project7.mira.platform.PixelTelemetryProbe
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,6 +38,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun EarthMirrorApp() {
+    val context = LocalContext.current
+    var pixelScan by remember { mutableStateOf<PixelCapabilitySnapshot?>(null) }
     val principals = AgentPrincipalRegistry.current()
     MaterialTheme {
         Surface(
@@ -70,6 +80,37 @@ private fun EarthMirrorApp() {
                                 "Private context sharing: disabled by default",
                                 style = MaterialTheme.typography.labelMedium
                             )
+                        }
+                    }
+                }
+
+                Text("Pixel telemetry", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "On-demand, permission-free capability scan. It reads the current battery summary and lists available hardware sensors; it does not start sensor streams.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Button(onClick = { pixelScan = PixelTelemetryProbe.scan(context) }) {
+                    Text("Scan this Pixel")
+                }
+                pixelScan?.let { scan ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(scan.device, style = MaterialTheme.typography.titleMedium)
+                            Text("Battery: ${scan.battery.percent?.let { "$it%" } ?: "unavailable"}")
+                            Text("Charging: ${scan.battery.charging?.toString() ?: "unknown"}")
+                            Text(
+                                "Battery temperature: ${scan.battery.batteryTemperatureC?.let { "$it °C" } ?: "unavailable"} (device battery, not body temperature)"
+                            )
+                            Text("Hardware sensors found: ${scan.sensors.size}")
+                            scan.sensors.forEach { sensor ->
+                                Text("• ${sensor.domain}: ${sensor.name} (${sensor.vendor})")
+                            }
+                            Text(scan.healthDataAccess)
+                            Text(scan.digitalAccess)
+                            Text("Captured: ${scan.battery.capturedAt}")
                         }
                     }
                 }
