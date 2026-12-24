@@ -1,53 +1,40 @@
-# Architecture
+# HSLL Hybrid Edge/Cloud Architecture
 
-## Current foundation
+## Binding deployment model
 
-Project 7 is organized as a local-first Android application with domain contracts isolated from platform adapters. The Android app is the first executable client; HSLL/HSE transport is a future separately reviewed service boundary, not an assumed capability.
+HSLL uses a hybrid model: a small, visible, permission-controlled Android sensing client captures explicitly enabled observations; cloud services provide identity, HSE security, storage, Soulprint analysis, orchestration, and Mira experience. The user's explicit hybrid decision supersedes the earlier strict cloud-only sensing restriction.
 
-```text
-Android UI (Jetpack Compose)
-        |
-Application / use cases
-        |
-Domain contracts ------------------- Versioned JSON schema
-        |
-Repository interfaces
-   |                 |
-Local storage     Platform adapters
-                  |-- Health Connect (future, permission-gated)
-                  |-- Android sensors (future, capability-gated)
-                  |-- Environment providers (future, explicit source)
-                  |-- Digital activity providers (future, explicit source)
+No stealth capture, permission bypass, private Android API, unrestricted device control, hidden always-on microphone/camera, or access to other apps' private data is permitted.
 
-Future boundary: HSLL/HSE authenticated message transport
-(not implemented; no agent network connection is implied)
-```
+See [the full hybrid sensing architecture](HSLL_HYBRID_SENSING_ARCHITECTURE.md), [API contract](HSLL_API_OPENAPI.yaml), and [security/deployment plan](HSLL_SECURITY_AND_DEPLOYMENT.md).
 
-## Module boundaries
+## Topology
 
-- **domain**: immutable observation and source-state models; no Android dependencies.
-- **data**: repositories, serialization, local persistence, provenance validation.
-- **platform**: Android/Health Connect adapters. Adapters must report unavailable or denied states honestly.
-- **app**: navigation, dashboard, consent UI, and user-facing status.
-- **integration**: future agent and external-provider adapters, disabled until independently authorized.
+    Pixel / enrolled devices
+      |-- CameraX foreground pulse research
+      |-- Opt-in microphone sessions
+      |-- Motion / light / supported sensors
+      |-- Health Connect read-only, granular permissions
+      |-- Supported device-state signals
+            |
+            | TLS + short-lived device-bound credentials
+            v
+    HSLL API Gateway -> Identity + Consent -> HSE validation
+            |                                |
+            +-> encrypted observation store <-+
+                             |
+                      Soulprint services
+                             |
+                    Mira / authorized AI connectors
 
-## Data flow
+## Responsibilities
 
-1. A provider reports its availability and authorization state.
-2. An adapter obtains a reading only after the platform grants the required permission.
-3. The adapter attaches source identity, timestamp, unit, quality, and provenance.
-4. Domain validation rejects malformed or untraceable observations.
-5. Local storage persists only data covered by active consent.
-6. UI labels the source and freshness; no synthetic values are presented as live.
-
-## Security boundaries
-
-- Android Keystore is the intended location for device-held cryptographic keys.
-- Do not export private keys or place secrets in source control.
-- Network transport must use authenticated TLS and a documented message protocol.
-- Future HSLL/HSE messages require identity binding, authorization, replay protection, expiry, audit events, and revocation.
-- No claim of end-to-end encryption or secure agent messaging is made until implemented and independently tested.
+- **Device client:** permissions, explicit consent, sensing sessions, quality checks, feature extraction, encrypted queue, user controls.
+- **API gateway:** authentication, schema validation, rate limits, idempotency, request limits.
+- **HSE:** signature, tenant binding, grant/purpose, expiry, replay defense, destination policy, audit.
+- **Soulprint:** provenance, evidence classes, personal baselines, longitudinal feature analysis, owner-controlled context.
+- **Mira/connectors:** minimum-necessary, expiring context packages for individually authorized AI destinations.
 
 ## Failure semantics
 
-A provider failure is data, not a zero reading. Distinguish `DISCONNECTED`, `PERMISSION_DENIED`, `UNAVAILABLE`, `ERROR`, and `STALE`. Never silently substitute cached or synthetic values for a current reading.
+A provider or sensor failure is not zero. Distinguish DISCONNECTED, PERMISSION_DENIED, UNAVAILABLE, UNAVAILABLE_ON_DEVICE, STALE, ERROR, REVOKED, and ACTIVE_SESSION. Do not present synthetic or inferred data as measured. No clinical diagnosis or accuracy claim is implied by experimental camera pulse estimation.
