@@ -41,6 +41,7 @@ class PixelCollectionService : Service() {
         }
 
         PixelTelemetryRuntime.collector(this).start()
+        running = true
         return START_STICKY
     }
 
@@ -48,6 +49,7 @@ class PixelCollectionService : Service() {
         PixelTelemetryRuntime.collector(this).stop()
         val manager = getSystemService(NotificationManager::class.java)
         manager.cancel(NOTIFICATION_ID)
+        running = false
         super.onDestroy()
     }
 
@@ -94,6 +96,9 @@ class PixelCollectionService : Service() {
     }
 
     companion object {
+        @Volatile var running: Boolean = false
+            private set
+
         const val ACTION_START = "earth.project7.mira.action.START_PIXEL_COLLECTION"
         const val ACTION_STOP = "earth.project7.mira.action.STOP_PIXEL_COLLECTION"
         private const val CHANNEL_ID = "hsll_pixel_collection"
