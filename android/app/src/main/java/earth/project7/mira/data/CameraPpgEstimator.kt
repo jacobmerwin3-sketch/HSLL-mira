@@ -33,7 +33,9 @@ class CameraPpgEstimator(
 
         val values = samples.map { it.second }.sorted()
         val low = percentile(values, 0.15f)
-        val high = percentile(values, 0.85f)
+        // Use the 90th percentile so narrow systolic peaks remain visible even
+        // when they occupy less than 15% of a measurement window.
+        val high = percentile(values, 0.90f)
         val amplitude = high - low
         if (amplitude < max(1.5f, high * 0.008f)) return null
         val threshold = low + amplitude * 0.55f
