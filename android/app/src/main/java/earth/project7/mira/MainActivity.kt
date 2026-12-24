@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import earth.project7.mira.data.SourceRegistry
 import earth.project7.mira.domain.AgentPrincipalRegistry
 import earth.project7.mira.domain.PrincipalKind
+import earth.project7.mira.edge.EdgeRuntimePanel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,6 +47,8 @@ private fun EarthMirrorApp() {
                     "Your personal twin is designed to remain under your authority. No provider receives its full context by default.",
                     style = MaterialTheme.typography.bodyMedium
                 )
+
+                EdgeRuntimePanel()
 
                 Text("AI identities", style = MaterialTheme.typography.titleLarge)
                 principals.filter { it.kind == PrincipalKind.AI_AGENT }.forEach { principal ->
