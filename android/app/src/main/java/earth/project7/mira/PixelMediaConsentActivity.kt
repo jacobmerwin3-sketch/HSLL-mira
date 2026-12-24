@@ -84,6 +84,9 @@ class PixelMediaConsentActivity : ComponentActivity() {
                             Text("Share selected HSLL summary with ChatGPT")
                         }
                         Text("Sharing is manual and sends only the displayed scalar summary, never raw media. No data is sent until you tap Share and choose an app.")
+                        Button(onClick = { privacyBlackout() }, modifier = Modifier.fillMaxWidth()) {
+                            Text("PRIVACY BLACKOUT · STOP + CLEAR LOCAL MEDIA DATA")
+                        }
                     }
                 }
             }
@@ -127,6 +130,19 @@ class PixelMediaConsentActivity : ComponentActivity() {
     private fun stopAudioService() {
         startService(Intent(this, PixelMediaTelemetryService::class.java).setAction(PixelMediaTelemetryService.ACTION_STOP))
         status.value = "Microphone stop requested."
+    }
+
+    /** One-tap defensive kill switch: stop capture and erase the cached media-derived scalars. */
+    private fun privacyBlackout() {
+        stopAudioService()
+        getSharedPreferences(PixelMediaTelemetryService.PREFS, MODE_PRIVATE)
+            .edit()
+            .clear()
+            .putString(PixelMediaTelemetryService.KEY_STATE, "PRIVACY_LOCKED")
+            .apply()
+        cameraResult.value = "Camera is idle. No image is retained."
+        level.value = "Local media-derived values cleared."
+        status.value = "PRIVACY LOCKED · microphone stop requested; local media cache cleared."
     }
 
     private fun shareAuthorizedSnapshot() {
