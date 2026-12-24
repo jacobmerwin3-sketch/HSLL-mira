@@ -16,7 +16,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun EdgeRuntimePanel() {
     val context = LocalContext.current
+    val queue = remember { EdgeTaskStore(context) }
     val snapshot = remember { PixelCapabilitySnapshot.discover(context) }
+    val queueCounts = remember { queue.counts() }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -29,8 +31,9 @@ fun EdgeRuntimePanel() {
             Text("Hardware-backed HSLL key: ${snapshot.hardwareBackedKeystore?.toString() ?: "not provisioned yet"}")
             Text("App memory ceiling: ${snapshot.totalRamBytes / (1024 * 1024)} MiB")
             Text("Available device storage: ${snapshot.availableStorageBytes / (1024 * 1024)} MiB")
+            Text("Durable queue: ${queueCounts[EdgeTaskState.QUEUED] ?: 0} queued · ${queueCounts[EdgeTaskState.RUNNING] ?: 0} running · ${queueCounts[EdgeTaskState.COMPLETE] ?: 0} complete")
             Text(
-                "Local encrypted queue is available after EdgeTaskStore initialization. No sensors are read and no network connection is started.",
+                "Local AES-256-GCM queue initialized with SQLite WAL and restart recovery. No sensors are read and no network connection is started.",
                 style = MaterialTheme.typography.bodySmall
             )
         }
