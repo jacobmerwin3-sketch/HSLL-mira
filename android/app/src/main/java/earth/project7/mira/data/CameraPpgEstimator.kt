@@ -39,13 +39,14 @@ class CameraPpgEstimator(
         val threshold = low + amplitude * 0.55f
         val points = samples.toList()
         val peaks = mutableListOf<Long>()
-        var lastPeak = Long.MIN_VALUE
+        var lastPeakAt: Long? = null
         for (i in 1 until points.lastIndex) {
             val (time, value) = points[i]
+            val sufficientlySeparated = lastPeakAt?.let { time - it >= minIntervalMs } ?: true
             if (value >= threshold && value >= points[i - 1].second &&
-                value > points[i + 1].second && time - lastPeak >= minIntervalMs) {
+                value > points[i + 1].second && sufficientlySeparated) {
                 peaks += time
-                lastPeak = time
+                lastPeakAt = time
             }
         }
         if (peaks.size < 5) return null
