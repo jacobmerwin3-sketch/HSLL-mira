@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var telemetry: PixelTelemetryCollector
     private lateinit var healthConnect: HealthConnectReader
     private val telemetryActive = mutableStateOf(false)
+    private val telemetryStatus = mutableStateOf("Collection is stopped.")
     private val geminiOutput = mutableStateOf("Gemini Nano has not been checked.")
     private val healthStatus = mutableStateOf("Health Connect has not been checked.")
     private val healthSamples = mutableStateOf<List<HealthConnectReader.HeartRateSample>>(emptyList())
@@ -56,8 +57,18 @@ class MainActivity : ComponentActivity() {
                 this,
                 if (Build.VERSION.SDK_INT >= 36) HEALTH_READ_HEART_RATE else Manifest.permission.BODY_SENSORS
             ) == PackageManager.PERMISSION_GRANTED
-        if (hasHealthForegroundPrerequisite) startLocalTelemetry()
-        else telemetryActive.value = false
+        val notificationsAllowed = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (hasHealthForegroundPrerequisite && notificationsAllowed) {
+            startLocalTelemetry()
+        } else {
+            telemetryActive.value = false
+            telemetryStatus.value = if (!notificationsAllowed) {
+                "Notification permission is required so active collection remains visibly indicated."
+            } else {
+                "Grant an eligible activity or heart-rate permission before collection can start."
+            }
+        }
     }
 
     private val healthPermissionLauncher = registerForActivityResult(
@@ -83,6 +94,7 @@ class MainActivity : ComponentActivity() {
                 energy = telemetry.energy,
                 sensors = telemetry.availableSensors,
                 telemetryActive = telemetryActive.value,
+                telemetryStatus = telemetryStatus.value,
                 geminiOutput = geminiOutput.value,
                 healthStatus = healthStatus.value,
                 healthSamples = healthSamples.value,
@@ -97,6 +109,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         telemetryActive.value = PixelCollectionService.running
+        telemetryStatus.value = if (telemetryActive.value) "Collection is active. Stop it from this screen or its persistent notification." else "Collection is stopped."
     }
 
     override fun onStop() {
@@ -110,11 +123,13 @@ class MainActivity : ComponentActivity() {
             .setAction(PixelCollectionService.ACTION_START)
         startForegroundService(this, serviceIntent)
         telemetryActive.value = true
+        telemetryStatus.value = "Collection is active in a visible foreground service."
     }
 
     private fun stopLocalTelemetry() {
         stopService(Intent(this, PixelCollectionService::class.java))
         telemetryActive.value = false
+        telemetryStatus.value = "Collection stopped."
     }
 
     private fun requestSensorPermissions() {
@@ -131,6 +146,10 @@ class MainActivity : ComponentActivity() {
         if (ContextCompat.checkSelfPermission(this, heartRatePermission) != PackageManager.PERMISSION_GRANTED) {
             required += heartRatePermission
         }
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) required += Manifest.permission.POST_NOTIFICATIONS
 
         if (required.isEmpty()) {
             startLocalTelemetry()
@@ -230,6 +249,7 @@ private fun EarthMirrorApp(
     energy: Map<String, String>,
     sensors: List<String>,
     telemetryActive: Boolean,
+    telemetryStatus: String,
     geminiOutput: String,
     healthStatus: String,
     healthSamples: List<HealthConnectReader.HeartRateSample>,
@@ -255,6 +275,7 @@ private fun EarthMirrorApp(
                         Text("Start local Pixel telemetry / grant permissions")
                     }
                 }
+                Text(telemetryStatus, style = MaterialTheme.typography.bodySmall)
                 DomainCard("BIO · Biological", bio)
                 DomainCard("ENVIO · Environmental", envio)
                 DomainCard("DIGITAL · Device telemetry", digital)
