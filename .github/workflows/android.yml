@@ -1,4 +1,4 @@
-name: Android CI
+name: Mira Android source tests (non-deploying)
 
 on:
   push:
@@ -39,11 +39,9 @@ jobs:
       - name: Run Android unit tests
         working-directory: android
         run: gradle testDebugUnitTest
-      - name: Run Android Keystore instrumentation tests
+      - name: Run Android Keystore instrumentation tests on CI emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          # GitHub standard Linux runners may lack nested virtualization/KVM.
-          # The emulator's software CPU backend requires this opt-in flag.
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 36
@@ -52,40 +50,3 @@ jobs:
           disable-linux-hw-accel: true
           working-directory: android
           script: gradle connectedDebugAndroidTest
-
-  android-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: temurin
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
-      - name: Install stable Android 16 / API 36 compile SDK
-        shell: bash
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
-          test -n "$SDKMANAGER"
-          set +o pipefail
-          yes | "$SDKMANAGER" --licenses >/dev/null
-          sdkmanager_status=${PIPESTATUS[1]}
-          set -o pipefail
-          if [ "$sdkmanager_status" -ne 0 ]; then exit "$sdkmanager_status"; fi
-          "$SDKMANAGER" 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Assemble installable debug APK
-        working-directory: android
-        run: gradle assembleDebug
-      - name: Upload Pixel-installable APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: heartcore-soulprint-pixel-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
