@@ -2,25 +2,20 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const wasmPath = process.argv[2];
-if (!wasmPath) {
-  throw new Error('usage: node runtime/tests/native-session-gate.mjs path/to/hsll-private-rc.wasm');
-}
+if (!wasmPath) throw new Error('usage: node runtime/tests/native-session-gate.mjs path/to/hsll-private-rc.wasm');
 const bytes = fs.readFileSync(wasmPath);
 assert(WebAssembly.validate(bytes), 'canonical HSLL private-RC Wasm must validate');
 const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), [], 'HSLL runtime kernel must have zero host imports');
-const e = new WebAssembly.Instance(module).exports;
-assert.deepEqual(
-  Object.keys(e).sort(),
-  ['compile_source','compile_source_folded','run','get_result','source_reset','source_push'].sort(),
-  'unexpected compiler/runtime capability surface'
-);
+const expectedExports = ['compile_source','compile_source_folded','run','get_result','source_reset','source_push'];
+assert.deepEqual(WebAssembly.Module.exports(module).map(x=>x.name).sort(), expectedExports.sort());
 
 function execute(identity, consent, grant, revoked, folded = false) {
   for (const value of [identity, consent, grant, revoked]) {
     assert(value === 0 || value === 1, 'gate inputs must be canonical booleans');
   }
-  const source = `fn main(){let a=${identity};let b=${consent};let c=${grant};let d=${revoked};return a*b*c*(1-d);}`;
+  const source = `fn main(){return ${identity}*${consent}*${grant}*(${revoked}~0);}`;
+  const e = new WebAssembly.Instance(module).exports;
   assert.equal(e.source_reset(), 1);
   for (const byte of Buffer.from(source, 'ascii')) assert.equal(e.source_push(byte), 1);
   const compiled = folded ? e.compile_source_folded() : e.compile_source();
