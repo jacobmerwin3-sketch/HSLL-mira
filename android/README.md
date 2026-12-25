@@ -1,19 +1,7 @@
-# Mira AI Android app
+# Android compatibility prototype
 
-This Android app is an early, provider-neutral chat client for OpenAI-compatible `/chat/completions` endpoints.
+The Android sources in this directory are a non-authoritative compatibility experiment. They are not Mira's product architecture and must not become the source of truth for identity, policy, orchestration, cryptography, memory, agent execution or updates.
 
-## Run
-1. Build the Android app with the repository's Android CI workflow or Android Studio.
-2. Install the generated debug APK on an Android device.
-3. Enter an HTTPS API base URL ending in `/v1` (or the compatible API prefix), a model ID, and an optional API key.
-4. Test the connection, then send a message.
+Mira's authoritative platform contract is `../hsll/mira_platform_v1.hsll` and its intended runtime is native HSLL + HSE. Android integration, if retained, is limited to presentation and supported OS APIs behind explicit HSLL/HSE interfaces.
 
-The app calls `POST {baseUrl}/chat/completions` with a non-streaming chat-completions JSON body. It does not proxy through Mira servers. The endpoint receives conversation content and, if entered, the bearer key.
-
-## Security and limits
-- Use HTTPS for remote hosts. Only Android emulator loopback HTTP addresses are allowed by the app's URL guard.
-- The API key and chat history remain in app memory only; they are not persisted by this preview.
-- Do not enter credentials for an untrusted endpoint. A remote endpoint receives prompts and conversation context.
-- This preview does not yet provide local model inference, streaming, attachments, voice, multimodal input, account sync, encrypted persistent memory, or verified age credentials.
-- Adult/EDU policy and HSE verifier integration are not yet wired into the Android chat UI. The SDK's typed age evidence is a test seam, not proof.
-- Do not use this preview as a production minor-safety or age-assurance control.
+The current Compose screen is an OpenAI-compatible HTTP chat prototype. It is not a native HSLL client, does not execute HSLL/HSE, does not provide local inference, and is not a production-ready Mira application. Do not interpret a successful Android build as validation of the native platform.
