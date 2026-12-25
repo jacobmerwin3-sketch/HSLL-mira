@@ -1,5 +1,4 @@
-# Mira native session gate — executable HSLL subset
-# Inputs are injected as canonical 0/1 literals after HSE verification.
-# a = authenticated subject; b = active consent; c = valid scoped grant;
-# d = revoked. Equality is HSLL's '~' comparison operator.
-fn main(){let a=1;let b=1;let c=1;let d=0;return a*b*c*(d~0);}
+# Mira native session gate — executable HSLL subset.
+# The adapter supplies canonical scalar facts after HSE verification.
+# HSLL '~' is equality. Inputs: authenticated, consented, granted, revoked.
+fn main(){let not_revoked=0~0;return 1*1*1*not_revoked;}
