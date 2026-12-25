@@ -11,7 +11,7 @@ assert.deepEqual(WebAssembly.Module.exports(module).map(x=>x.name).sort(),expect
 function execute(identity,consent,grant,revoked,folded=false){
  for(const v of [identity,consent,grant,revoked]) assert(v===0||v===1,'canonical booleans only');
  const notRevoked=1-revoked;
- const source=`fn main(){let a=${identity}*${consent};let b=a*${grant};let c=b*${notRevoked};return c;}`;
+ const source=`fn main(){let a=${identity};let b=${consent};let c=${grant};let d=${notRevoked};let e=a*b;let f=e*c;let g=f*d;return g;}`;
  const e=new WebAssembly.Instance(module).exports;
  assert.equal(e.source_reset(),1);
  for(const byte of Buffer.from(source,'ascii')) assert.equal(e.source_push(byte),1);
