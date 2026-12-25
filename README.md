@@ -26,6 +26,10 @@ The former blanket strict-cloud-only prohibition is superseded for future owner-
 
 The canonical boundary is documented in [Project ownership and interface boundary](docs/PROJECT_OWNERSHIP_AND_INTERFACE_BOUNDARY.md).
 
+## Native Mira authority
+
+The authoritative Mira platform contract is `hsll/mira_platform_v1.hsll`. HSLL owns orchestration, conversation lifecycle, model routing, agent execution, and platform evolution. HSE owns cryptographic enforcement, protected state, secure channels, and grant verification. Android/Kotlin sources are non-authoritative research adapters only; they must not become the product runtime or source of truth. The contract is declarative and is not claimed executable until the canonical HSLL compiler and HSE runtime validate and execute it.
+
 ## Repository contents
 
 - Kotlin/Android sources are retained as research and contract-test material until separately reviewed and approved; they are not a production deployment target.
