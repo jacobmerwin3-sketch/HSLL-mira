@@ -22,16 +22,16 @@ function session(state,event,identity,consent,grant,revoked){
  const isNew=Number(state===0),isActive=Number(state===1);
  const startEvent=Number(event===0),continueEvent=Number(event===1),closeEvent=Number(event===2),revokeEvent=Number(event===3);
  const notRevoked=1-revoked;
- return `fn main(){let a=${identity};let b=${consent};let c=${grant};let d=${notRevoked};let e=${isNew};let f=${isActive};let g=${startEvent};let h=${continueEvent};let i=${closeEvent};let j=${revokeEvent};let k=a*b*c*d;let l=e*g*k;let m=f*h*k;let n=f*i*a*c;let o=e*j*a*c+f*j*a*c;return o?3:n?2:l+m?1:-1;}`;
+ return `fn main(){let a=${identity}*${consent};let b=a*${grant};let c=b*${notRevoked};let d=${isNew}*${startEvent};let e=d*c;let f=${isActive}*${continueEvent};let g=f*c;let h=${isActive}*${closeEvent};let i=h*${identity};let j=i*${grant};let k=${isNew}*${revokeEvent};let l=${isActive}*${revokeEvent};let m=k+l;let n=m*${identity};let o=n*${grant};return o?3:j?2:e+g?1:-1;}`;
 }
 function route(local,cloud,permitted){
- return `fn main(){return ${permitted}*${local}?1:${permitted}*${cloud}?2:0;}`;
+ return `fn main(){let a=${permitted}*${local};let b=${permitted}*${cloud};return a?1:b?2:0;}`;
 }
 function context(requested,budget,available,consent,grant){
- return `fn main(){let a=${requested}<${budget}?${requested}:${budget};let b=a<${available}?a:${available};return ${consent}*${grant}*b;}`;
+ return `fn main(){let a=${requested}<${budget}?${requested}:${budget};let b=a<${available}?a:${available};let c=${consent}*${grant};return c*b;}`;
 }
 function tool(enabled,grant,consent){
- return `fn main(){return ${enabled}*${grant}*${consent};}`;
+ return `fn main(){let a=${enabled}*${grant};return a*${consent};}`;
 }
 for(const [s,e,i,c,g,r,want] of [
  [0,0,1,1,1,0,1],[1,1,1,1,1,0,1],[1,2,1,0,1,0,2],
