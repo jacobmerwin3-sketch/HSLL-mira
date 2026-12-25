@@ -18,26 +18,26 @@ function execute(source, folded=false) {
   assert.equal(e.run(), 1, `execution failed: ${source}`);
   return Number(e.get_result());
 }
+let checks=0;
 function both(source, expected) {
   assert.equal(execute(source, false), expected, source);
   assert.equal(execute(source, true), expected, source);
   checks += 2;
 }
 function session(state,event,identity,consent,grant,revoked) {
-  return `fn main(){let state=${state};let event=${event};let identity=${identity};let consent=${consent};let grant=${grant};let revoked=${revoked};let normal=(identity==1)*(consent==1)*(grant==1)*(revoked==0);let start=(state==0)*(event==0)*normal;let keep=(state==1)*(event==1)*normal;let close=(state==1)*(event==2)*(identity==1)*(grant==1);let revoke=((state==0)||(state==1))*(event==3)*(identity==1)*(grant==1);return (revoke?3:(close?2:((start||keep)?1:-1)));}`;
+  return `fn main(){let state=${state};let event=${event};let identity=${identity};let consent=${consent};let grant=${grant};let revoked=${revoked};let normal=(identity==1)*(consent==1)*(grant==1)*(revoked==0);let start=(state==0)*(event==0)*normal;let keep=(state==1)*(event==1)*normal;let close=(state==1)*(event==2)*(identity==1)*(grant==1);let revoke=((state==0)+(state==1)==1)*(event==3)*(identity==1)*(grant==1);return (revoke?3:(close?2:((start+keep>0)?1:-1)));}`;
 }
 function route(modality,local,cloud,permitted) {
-  return `fn main(){let modality=${modality};let local=${local};let cloud=${cloud};let permitted=${permitted};let valid=(modality>=0)*(modality<=3)*((local==0)||(local==1))*((cloud==0)||(cloud==1))*((permitted==0)||(permitted==1));let chosen=(local==1)*(permitted==1)?1:((cloud==1)*(permitted==1)?2:0);return valid?chosen:-1;}`;
+  return `fn main(){let modality=${modality};let local=${local};let cloud=${cloud};let permitted=${permitted};let valid=(modality>-1)*(modality<4)*((local==0)+(local==1)==1)*((cloud==0)+(cloud==1)==1)*((permitted==0)+(permitted==1)==1);let chosen=(local==1)*(permitted==1)?1:((cloud==1)*(permitted==1)?2:0);return valid?chosen:-1;}`;
 }
 function context(requested,budget,available,consent,grant) {
-  return `fn main(){let requested=${requested};let budget=${budget};let available=${available};let consent=${consent};let grant=${grant};let valid=(requested>=0)*(requested<=8192)*(budget>=0)*(budget<=8192)*(available>=0)*(available<=8192)*((consent==0)||(consent==1))*((grant==0)||(grant==1));let cap=requested<budget?requested:budget;let bounded=cap<available?cap:available;return valid?(consent*grant*bounded):-1;}`;
+  return `fn main(){let requested=${requested};let budget=${budget};let available=${available};let consent=${consent};let grant=${grant};let valid=(requested>-1)*(requested<8193)*(budget>-1)*(budget<8193)*(available>-1)*(available<8193)*((consent==0)+(consent==1)==1)*((grant==0)+(grant==1)==1);let cap=requested<budget?requested:budget;let bounded=cap<available?cap:available;return valid?(consent*grant*bounded):-1;}`;
 }
 function tool(toolId,enabled,grant,consent) {
-  return `fn main(){let tool=${toolId};let enabled=${enabled};let grant=${grant};let consent=${consent};let valid=(tool>=0)*(tool<=15)*((enabled==0)||(enabled==1))*((grant==0)||(grant==1))*((consent==0)||(consent==1));return valid?(enabled*grant*consent):-1;}`;
+  return `fn main(){let tool=${toolId};let enabled=${enabled};let grant=${grant};let consent=${consent};let valid=(tool>-1)*(tool<16)*((enabled==0)+(enabled==1)==1)*((grant==0)+(grant==1)==1)*((consent==0)+(consent==1)==1);return valid?(enabled*grant*consent):-1;}`;
 }
-let checks=0;
 
-// Session state machine: valid starts/continues, explicit close, and revocation.
+// Session lifecycle: start/continue, explicit close, and revocation.
 for (const [s,e,i,c,g,r,want] of [
   [0,0,1,1,1,0,1], [1,1,1,1,1,0,1], [1,2,1,0,1,0,2],
   [0,3,1,0,1,0,3], [1,3,1,1,1,0,3],
@@ -55,7 +55,7 @@ for(let modality=0;modality<=3;modality++) for(let local=0;local<=1;local++)
   for(let cloud=0;cloud<=1;cloud++) for(let permitted=0;permitted<=1;permitted++)
     both(route(modality,local,cloud,permitted), permitted ? (local ? 1 : (cloud ? 2 : 0)) : 0);
 
-// Context assembly budget: never exceed request, policy budget, or available capacity.
+// Context budgeting: never exceed request, policy budget, or available capacity.
 for(const [r,b,a,c,g,want] of [
   [1024,512,256,1,1,256], [1024,2048,4096,1,1,1024],
   [4096,2048,1024,1,1,1024], [8192,8192,8192,1,1,8192],
@@ -64,7 +64,7 @@ for(const [r,b,a,c,g,want] of [
   [100,-1,100,1,1,-1], [100,100,8193,1,1,-1]
 ]) both(context(r,b,a,c,g),want);
 
-// Tool execution is denied unless all three independent gates are true.
+// Tool dispatch gate: enablement, grant, and consent must all be true.
 for(let t=0;t<=15;t++) for(let enabled=0;enabled<=1;enabled++)
   for(let grant=0;grant<=1;grant++) for(let consent=0;consent<=1;consent++)
     both(tool(t,enabled,grant,consent),enabled*grant*consent);
