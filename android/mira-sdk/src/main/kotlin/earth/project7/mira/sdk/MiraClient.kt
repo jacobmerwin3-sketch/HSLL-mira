@@ -13,18 +13,38 @@ interface MiraBackend {
 enum class AgeEvidence { VERIFIED_ADULT, VERIFIED_MINOR, UNKNOWN }
 enum class MiraEnvironment { ADULT, EDU }
 data class MiraPrincipal(val subject: String, val ageEvidence: AgeEvidence)
-data class MiraToolCall(val toolId: String, val payload: Map<String, String>, val grantedScopes: Set<String>)
+data class MiraGrant(
+    val grantId: String,
+    val subject: String,
+    val toolId: String,
+    val scope: String,
+    val purpose: String,
+    val expiresAtEpochSeconds: Long,
+    val issuerKeyId: String,
+    val signatureBase64: String
+)
+data class MiraToolCall(val toolId: String, val payload: Map<String, String>, val grant: MiraGrant)
 
 interface MiraTool {
     val id: String
     val requiredScope: String
+    val requiredPurpose: String
     val adultOnly: Boolean
     fun execute(payload: Map<String, String>): Map<String, String>
 }
 
 interface MiraPolicy {
     fun authorizeEnvironment(principal: MiraPrincipal, environment: MiraEnvironment): Boolean
-    fun authorizeTool(principal: MiraPrincipal, environment: MiraEnvironment, tool: MiraTool, scopes: Set<String>): Boolean
+    fun authorizeTool(principal: MiraPrincipal, environment: MiraEnvironment, tool: MiraTool): Boolean
+}
+
+/** Implement with the trusted HSLL/HSE grant verifier; never trust caller-supplied scope strings. */
+fun interface MiraGrantVerifier {
+    fun verify(grant: MiraGrant, principal: MiraPrincipal, environment: MiraEnvironment, tool: MiraTool): Boolean
+}
+
+object DenyAllMiraGrantVerifier : MiraGrantVerifier {
+    override fun verify(grant: MiraGrant, principal: MiraPrincipal, environment: MiraEnvironment, tool: MiraTool) = false
 }
 
 /** Default-deny: unknown age is never treated as adult. */
@@ -35,9 +55,8 @@ object DefaultMiraPolicy : MiraPolicy {
             MiraEnvironment.EDU -> principal.ageEvidence != AgeEvidence.VERIFIED_ADULT
         }
 
-    override fun authorizeTool(principal: MiraPrincipal, environment: MiraEnvironment, tool: MiraTool, scopes: Set<String>): Boolean {
+    override fun authorizeTool(principal: MiraPrincipal, environment: MiraEnvironment, tool: MiraTool): Boolean {
         if (!authorizeEnvironment(principal, environment)) return false
-        if (tool.requiredScope !in scopes) return false
         if (tool.adultOnly && (environment != MiraEnvironment.ADULT || principal.ageEvidence != AgeEvidence.VERIFIED_ADULT)) return false
         return true
     }
@@ -49,6 +68,7 @@ class MiraAccessDenied(message: String) : SecurityException(message)
 class MiraClient(
     private val backend: MiraBackend,
     private val policy: MiraPolicy = DefaultMiraPolicy,
+    private val grantVerifier: MiraGrantVerifier = DenyAllMiraGrantVerifier,
     tools: List<MiraTool> = emptyList()
 ) {
     private val toolsById = tools.associateBy { it.id }.also { require(it.size == tools.size) { "Tool IDs must be unique" } }
@@ -65,14 +85,22 @@ class MiraClient(
         require(request.maxOutputTokens in 1..32768) { "maxOutputTokens is outside the supported range" }
         val response = backend.complete(request)
         require(response.providerId == backend.providerId) { "Backend identity mismatch" }
+        require(response.modelId == request.modelId) { "Backend returned a different model than requested" }
         require(response.content.isNotBlank()) { "Backend returned an empty response" }
         return response
     }
 
-    /** Explicit host-mediated invocation; model output never directly executes tools. */
+    /** Explicit host-mediated invocation; requires a trusted verifier-issued grant. */
     fun invokeTool(principal: MiraPrincipal, environment: MiraEnvironment, call: MiraToolCall): Map<String, String> {
         val tool = toolsById[call.toolId] ?: throw MiraAccessDenied("Unknown tool")
-        if (!policy.authorizeTool(principal, environment, tool, call.grantedScopes)) throw MiraAccessDenied("Tool invocation denied by Mira policy")
+        if (call.grant.subject != principal.subject || call.grant.toolId != tool.id ||
+            call.grant.scope != tool.requiredScope || call.grant.purpose != tool.requiredPurpose) {
+            throw MiraAccessDenied("Grant binding mismatch")
+        }
+        if (!policy.authorizeTool(principal, environment, tool) ||
+            !grantVerifier.verify(call.grant, principal, environment, tool)) {
+            throw MiraAccessDenied("Tool invocation denied by Mira policy or grant verifier")
+        }
         return tool.execute(call.payload)
     }
 }
