@@ -1,0 +1,30 @@
+name: Mira native HSLL runtime
+
+on:
+  push:
+    branches: [feat/mira-platform-sdk-v1]
+    paths:
+      - "runtime/**"
+      - ".github/workflows/mira-native-runtime.yml"
+  pull_request:
+    paths:
+      - "runtime/**"
+      - ".github/workflows/mira-native-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  hsll-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Mira
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate native session gate
+        run: node runtime/tests/native-session-gate.mjs runtime/vendor/hsll-private-rc.wasm
+      - name: Validate runtime control plane
+        run: node runtime/tests/mira-runtime-core.mjs runtime/vendor/hsll-private-rc.wasm
