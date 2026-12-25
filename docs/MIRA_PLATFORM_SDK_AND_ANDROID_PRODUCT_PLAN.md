@@ -23,7 +23,7 @@ Mira is the user-facing AI platform in the existing HSLL Project 7 Android appli
 7. Project 07: issuer/verifier separation, minimal age claims, proof audience/purpose/expiry binding, replay prevention, revocation, and independent conformance testing. BC Services Card or government ID use requires formal provider authorization and partnership.
 
 ## SDK v1 implementation
-The android/mira-sdk module provides a MiraBackend adapter contract, typed messages/requests/responses, explicit adult/EDU environment gate, default-deny scoped tool invocation, and no implicit storage, telemetry, or automatic tool execution. The age evidence enum is an integration seam only, not cryptographic proof. Production hosts must accept only a verifier-issued HSLL/HSE authorization artifact.
+The android/mira-sdk module provides a MiraBackend adapter contract, typed messages/requests/responses, explicit adult/EDU environment gate, default-deny tool invocation requiring a trusted verifier-issued, subject/tool/scope/purpose-bound grant, and no implicit storage, telemetry, or automatic tool execution. The age evidence enum is an integration seam only, not cryptographic proof. Production hosts must accept only a verifier-issued HSLL/HSE authorization artifact.
 
 ## Release gates
 - Unit tests for adult/minor/unknown routing, backend identity and tool scope.
