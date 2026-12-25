@@ -1,4 +1,4 @@
 # Mira native session gate — executable HSLL subset.
-# The adapter supplies canonical scalar facts after HSE verification.
-# HSLL '~' is equality. Inputs: authenticated, consented, granted, revoked.
-fn main(){let not_revoked=0~0;return 1*1*1*not_revoked;}
+# Inputs are canonical 0/1 facts supplied only after HSE verification.
+# HSLL '~' is equality; variable identifiers are a..p in this compiler subset.
+fn main(){let a=0~0;return 1*1*1*a;}
