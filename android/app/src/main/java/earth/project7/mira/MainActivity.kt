@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -50,6 +51,7 @@ private fun MiraApp() {
     var connected by remember { mutableStateOf(false) }
     val messages = remember { mutableStateListOf<ChatLine>() }
     val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
 
     MaterialTheme {
         Surface(Modifier.fillMaxSize()) {
@@ -74,12 +76,10 @@ private fun MiraApp() {
                         val url = endpoint.trimEnd('/')
                         val selectedModel = model.trim()
                         val key = apiKey
-                        kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
-                            val result = runCatching { requestChat(url, selectedModel, key, listOf(ChatLine("user", "Reply with exactly: Mira connection ready."))) }
-                            withContext(Dispatchers.Main) {
-                                result.onSuccess { connected = true }.onFailure { error = it.message ?: "Connection failed" }
-                                busy = false
-                            }
+                        scope.launch {
+                            val result = runCatching { withContext(Dispatchers.IO) { requestChat(url, selectedModel, key, listOf(ChatLine("user", "Reply with exactly: Mira connection ready."))) } }
+                            result.onSuccess { connected = true }.onFailure { error = it.message ?: "Connection failed" }
+                            busy = false
                         }
                     }) { Text("Test connection") }
                     Text(if (connected) "Endpoint reachable" else "Not connected", style = MaterialTheme.typography.labelLarge)
@@ -104,13 +104,11 @@ private fun MiraApp() {
                     val url = endpoint.trimEnd("/")
                     val selectedModel = model.trim()
                     val key = apiKey
-                    kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
-                        val result = runCatching { requestChat(url, selectedModel, key, snapshot) }
-                        withContext(Dispatchers.Main) {
-                            result.onSuccess { messages.add(ChatLine("assistant", it)) }
-                                .onFailure { error = it.message ?: "Request failed" }
-                            busy = false
-                        }
+                    scope.launch {
+                        val result = runCatching { withContext(Dispatchers.IO) { requestChat(url, selectedModel, key, snapshot) } }
+                        result.onSuccess { messages.add(ChatLine("assistant", it)) }
+                            .onFailure { error = it.message ?: "Request failed" }
+                        busy = false
                     }
                 }) { Text("Send") }
                 if (busy) CircularProgressIndicator()
