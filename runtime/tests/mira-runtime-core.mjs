@@ -22,16 +22,16 @@ function session(state,event,identity,consent,grant,revoked){
  const isNew=Number(state===0),isActive=Number(state===1);
  const startEvent=Number(event===0),continueEvent=Number(event===1),closeEvent=Number(event===2),revokeEvent=Number(event===3);
  const notRevoked=1-revoked;
- return `fn main(){let identity_ok=${identity}~1;let consent_ok=${consent}~1;let grant_ok=${grant}~1;let not_revoked=${notRevoked}~1;let normal=identity_ok*consent_ok*grant_ok*not_revoked;let is_new=${isNew}~1;let is_active=${isActive}~1;let start_event=${startEvent}~1;let continue_event=${continueEvent}~1;let close_event=${closeEvent}~1;let revoke_event=${revokeEvent}~1;let start=is_new*start_event*normal;let keep=is_active*continue_event*normal;let close=is_active*close_event*identity_ok*grant_ok;let revoke=(is_new+is_active)*revoke_event*identity_ok*grant_ok;return revoke?3:close?2:start+keep?1:-1;}`;
+ return `fn main(){let a=${identity}~1;let b=${consent}~1;let c=${grant}~1;let d=${notRevoked}~1;let e=${isNew}~1;let f=${isActive}~1;let g=${startEvent}~1;let h=${continueEvent}~1;let i=${closeEvent}~1;let j=${revokeEvent}~1;let k=e*g*a*b*c*d;let l=f*h*a*b*c*d;let m=f*i*a*c;let n=(e+f)*j*a*c;return n?3:m?2:k+l?1:-1;}`;
 }
 function route(local,cloud,permitted){
- return `fn main(){let allowed=${permitted}~1;let local_ok=${local}~1;let cloud_ok=${cloud}~1;return allowed*local_ok?1:allowed*cloud_ok?2:0;}`;
+ return `fn main(){let a=${permitted}~1;let b=${local}~1;let c=${cloud}~1;return a*b?1:a*c?2:0;}`;
 }
 function context(requested,budget,available,consent,grant){
- return `fn main(){let consent_ok=${consent}~1;let grant_ok=${grant}~1;let cap=${requested}<${budget}?${requested}:${budget};let bounded=cap<${available}?cap:${available};return consent_ok*grant_ok*bounded;}`;
+ return `fn main(){let a=${requested}<${budget}?${requested}:${budget};let b=a<${available}?a:${available};let c=${consent}~1;let d=${grant}~1;return c*d*b;}`;
 }
 function tool(enabled,grant,consent){
- return `fn main(){let enabled_ok=${enabled}~1;let grant_ok=${grant}~1;let consent_ok=${consent}~1;return enabled_ok*grant_ok*consent_ok;}`;
+ return `fn main(){let a=${enabled}~1;let b=${grant}~1;let c=${consent}~1;return a*b*c;}`;
 }
 for(const [s,e,i,c,g,r,want] of [
  [0,0,1,1,1,0,1],[1,1,1,1,1,0,1],[1,2,1,0,1,0,2],
