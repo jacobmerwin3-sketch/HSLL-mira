@@ -22,7 +22,7 @@ function session(state,event,identity,consent,grant,revoked){
  const isNew=Number(state===0),isActive=Number(state===1);
  const startEvent=Number(event===0),continueEvent=Number(event===1),closeEvent=Number(event===2),revokeEvent=Number(event===3);
  const notRevoked=1-revoked;
- return `fn main(){let a=${identity};let b=${consent};let c=${grant};let d=${notRevoked};let e=${isNew};let f=${isActive};let g=${startEvent};let h=${continueEvent};let i=${closeEvent};let j=${revokeEvent};let k=a*b*c*d;let l=e*g*k;let m=f*h*k;let n=f*i*a*c;let o=(e+f)*j*a*c;return o?3:n?2:l+m?1:-1;}`;
+ return `fn main(){let a=${identity};let b=${consent};let c=${grant};let d=${notRevoked};let e=${isNew};let f=${isActive};let g=${startEvent};let h=${continueEvent};let i=${closeEvent};let j=${revokeEvent};let k=a*b*c*d;let l=e*g*k;let m=f*h*k;let n=f*i*a*c;let o=e*j*a*c+f*j*a*c;return o?3:n?2:l+m?1:-1;}`;
 }
 function route(local,cloud,permitted){
  return `fn main(){return ${permitted}*${local}?1:${permitted}*${cloud}?2:0;}`;
