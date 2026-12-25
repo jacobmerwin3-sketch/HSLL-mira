@@ -1,0 +1,14 @@
+# Mira executable native runtime control plane — bounded HSLL subset
+#
+# The canonical private-RC compiler accepts one fn main program per compile.
+# The host adapter substitutes validated scalar inputs as decimal literals,
+# compiles this source shape, and executes it in an isolated Wasm instance.
+# The host is an untrusted transport/inference adapter, never policy authority.
+#
+# Session states: 0=new, 1=active, 2=closed, 3=revoked.
+# Events: 0=start, 1=continue, 2=close, 3=revoke.
+# Each request must be recompiled from fresh source after host-side input
+# canonicalization. HSE must authenticate identity/grants and supply facts.
+#
+# Reference executable session transition program:
+fn main(){let state=0;let event=0;let identity=1;let consent=1;let grant=1;let revoked=0;let normal=(identity==1)*(consent==1)*(grant==1)*(revoked==0);let start=(state==0)*(event==0)*normal;let keep=(state==1)*(event==1)*normal;let close=(state==1)*(event==2)*(identity==1)*(grant==1);let revoke=((state==0)||(state==1))*(event==3)*(identity==1)*(grant==1);return (revoke?3:(close?2:((start||keep)?1:-1)));}
