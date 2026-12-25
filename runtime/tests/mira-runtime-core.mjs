@@ -30,7 +30,7 @@ function session(state,event,identity,consent,grant,revoked){
  if(state===1&&event===1) return admission(identity,consent,grant,revoked,1,1,1);
  if(state===1&&event===2) return closeOrRevoke(identity,grant,1,1,2);
  if((state===0||state===1)&&event===3) return closeOrRevoke(identity,grant,1,1,3);
- return 'fn main(){return 0;}';
+ return 'fn main(){return 0*0;}';
 }
 function route(local,cloud,permitted){
  return `fn main(){let a=${permitted};let b=${local};let c=a*b;let d=${permitted};let e=${cloud};let f=d*e;return c?1:f?2:0;}`;
