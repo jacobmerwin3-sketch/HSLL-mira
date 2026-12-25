@@ -26,9 +26,13 @@ The former blanket strict-cloud-only prohibition is superseded for future owner-
 
 The canonical boundary is documented in [Project ownership and interface boundary](docs/PROJECT_OWNERSHIP_AND_INTERFACE_BOUNDARY.md).
 
-## Native Mira authority
+## Native Mira authority and runtime status
 
-The authoritative Mira platform contract is `hsll/mira_platform_v1.hsll`. HSLL owns orchestration, conversation lifecycle, model routing, agent execution, and platform evolution. HSE owns cryptographic enforcement, protected state, secure channels, and grant verification. Android/Kotlin sources are non-authoritative research adapters only; they must not become the product runtime or source of truth. The contract is declarative and is not claimed executable until the canonical HSLL compiler and HSE runtime validate and execute it.
+The authoritative platform contract is `hsll/mira_platform_v1.hsll`. HSLL owns orchestration, conversation lifecycle, model routing, agent execution, and platform evolution. HSE owns cryptographic enforcement, protected state, secure channels, and grant verification. Android/Kotlin is not the product runtime or source of truth.
+
+The first executable HSLL policy-kernel slice is `runtime/mira_session_gate.hsll`. Its acceptance harness is `runtime/tests/native-session-gate.mjs`; see [runtime instructions](runtime/README.md). It gates session admission on authenticated identity, active consent, a valid scoped grant, and absence of revocation. The adapter must supply these facts only after HSE verification.
+
+**This is an executable kernel seed, not a complete AI runtime.** The current compiler subset does not yet implement typed message envelopes, tokenization, inference dispatch/model execution, persistent memory, tool execution, multimodal processing, network transport, or production HSE bindings. No production Mira service or Pixel deployment is claimed.
 
 ## Repository contents
 
