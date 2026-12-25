@@ -29,6 +29,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URI
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -101,7 +102,7 @@ private fun MiraApp() {
                     messages.add(ChatLine("user", text))
                     busy = true; error = null
                     val snapshot = messages.toList()
-                    val url = endpoint.trimEnd("/")
+                    val url = endpoint.trimEnd('/')
                     val selectedModel = model.trim()
                     val key = apiKey
                     scope.launch {
@@ -121,8 +122,12 @@ private fun MiraApp() {
 }
 
 private fun requestChat(baseUrl: String, model: String, apiKey: String, history: List<ChatLine>): String {
-    require(baseUrl.startsWith("https://") || baseUrl.startsWith("http://10.0.2.2") || baseUrl.startsWith("http://127.0.0.1")) {
-        "Use HTTPS for remote hosts. Cleartext is permitted only for Android emulator localhost."
+    val uri = runCatching { URI(baseUrl) }.getOrElse { throw IllegalArgumentException("Invalid inference endpoint URL") }
+    val host = uri.host?.lowercase()
+    val isLoopbackDevelopment = uri.scheme == "http" && (host == "10.0.2.2" || host == "127.0.0.1")
+    require(uri.userInfo == null && uri.rawQuery == null && uri.rawFragment == null &&
+        (uri.scheme == "https" || isLoopbackDevelopment) && !host.isNullOrBlank()) {
+        "Use a valid HTTPS URL for remote hosts. HTTP is allowed only for exact emulator loopback hosts."
     }
     val connection = URL("$baseUrl/chat/completions").openConnection() as HttpURLConnection
     try {
