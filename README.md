@@ -30,9 +30,14 @@ The canonical boundary is documented in [Project ownership and interface boundar
 
 The authoritative platform contract is `hsll/mira_platform_v1.hsll`. HSLL owns orchestration, conversation lifecycle, model routing, agent execution, and platform evolution. HSE owns cryptographic enforcement, protected state, secure channels, and grant verification. Android/Kotlin is not the product runtime or source of truth.
 
-The first executable HSLL policy-kernel slice is `runtime/mira_session_gate.hsll`. Its acceptance harness is `runtime/tests/native-session-gate.mjs`; see [runtime instructions](runtime/README.md). It gates session admission on authenticated identity, active consent, a valid scoped grant, and absence of revocation. The adapter must supply these facts only after HSE verification.
+The executable HSLL control-plane seed now includes:
+- `runtime/mira_session_gate.hsll`: fail-closed session admission.
+- `runtime/mira_runtime_core.hsll`: session lifecycle transitions, local-first/cloud-fallback inference route selection, bounded context budgeting, and tool authorization gates.
+- `runtime/tests/native-session-gate.mjs` and `runtime/tests/mira-runtime-core.mjs`: folded/unfolded compiler acceptance drivers.
 
-**This is an executable kernel seed, not a complete AI runtime.** The current compiler subset does not yet implement typed message envelopes, tokenization, inference dispatch/model execution, persistent memory, tool execution, multimodal processing, network transport, or production HSE bindings. No production Mira service or Pixel deployment is claimed.
+See [runtime instructions](runtime/README.md). HSE must supply independently verified identity, consent, grant, revocation, and provenance facts; the kernel does not perform cryptography itself.
+
+**This is an executable control-plane seed, not a complete conversational AI runtime.** Typed message envelopes, tokenizer, prompt serialization, actual model execution/streaming, HSE-protected persistent memory, sandboxed tool host, multimodal codecs, network transport, production HSE bindings, and deployment remain unimplemented. No production Mira service or Pixel deployment is claimed.
 
 ## Repository contents
 
