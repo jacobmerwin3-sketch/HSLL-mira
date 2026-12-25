@@ -48,6 +48,10 @@ class MiraClientTest {
             MiraClient(backend, tools = listOf(tool)).invokeTool(adult, MiraEnvironment.ADULT, MiraToolCall("export", emptyMap(), grant))
         }
         assertEquals("exported", client.invokeTool(adult, MiraEnvironment.ADULT, MiraToolCall("export", emptyMap(), grant))["status"])
+        val expiredClient = MiraClient(backend, grantVerifier = verifier, tools = listOf(tool), epochSeconds = { 10_000_000_000 })
+        assertThrows(MiraAccessDenied::class.java) {
+            expiredClient.invokeTool(adult, MiraEnvironment.ADULT, MiraToolCall("export", emptyMap(), grant))
+        }
         assertThrows(MiraAccessDenied::class.java) {
             client.invokeTool(minor, MiraEnvironment.EDU, MiraToolCall("export", emptyMap(), grant.copy(subject = minor.subject)))
         }
