@@ -69,7 +69,8 @@ class MiraClient(
     private val backend: MiraBackend,
     private val policy: MiraPolicy = DefaultMiraPolicy,
     private val grantVerifier: MiraGrantVerifier = DenyAllMiraGrantVerifier,
-    tools: List<MiraTool> = emptyList()
+    tools: List<MiraTool> = emptyList(),
+    private val epochSeconds: () -> Long = { java.time.Instant.now().epochSecond }
 ) {
     private val toolsById = tools.associateBy { it.id }.also { require(it.size == tools.size) { "Tool IDs must be unique" } }
 
@@ -96,6 +97,10 @@ class MiraClient(
         if (call.grant.subject != principal.subject || call.grant.toolId != tool.id ||
             call.grant.scope != tool.requiredScope || call.grant.purpose != tool.requiredPurpose) {
             throw MiraAccessDenied("Grant binding mismatch")
+        }
+        if (call.grant.expiresAtEpochSeconds <= epochSeconds() ||
+            call.grant.issuerKeyId.isBlank() || call.grant.signatureBase64.isBlank()) {
+            throw MiraAccessDenied("Grant is expired or missing issuer/signature evidence")
         }
         if (!policy.authorizeTool(principal, environment, tool) ||
             !grantVerifier.verify(call.grant, principal, environment, tool)) {
