@@ -42,7 +42,7 @@ private data class ChatLine(val role: String, val content: String)
 
 @Composable
 private fun MiraApp() {
-    var endpoint by remember { mutableStateOf("http://10.0.2.2:8000/v1") }
+    var endpoint by remember { mutableStateOf("https://your-host.example/v1") }
     var model by remember { mutableStateOf("your-model") }
     var apiKey by remember { mutableStateOf("") }
     var prompt by remember { mutableStateOf("") }
