@@ -1,9 +1,5 @@
-# Mira executable native runtime control plane — bounded HSLL subset
-# The canonical private-RC compiler accepts one fn main program per compile.
-# The adapter substitutes validated scalar inputs as decimal literals.
-# HSE must authenticate identity/grants and supply verified facts.
-# HSLL equality comparison is '~'; boolean conjunction is multiplication.
-# Session states: 0=new, 1=active, 2=closed, 3=revoked.
-# Events: 0=start, 1=continue, 2=close, 3=revoke.
-# Reference executable session transition program:
-fn main(){let state=0;let event=0;let identity=1;let consent=1;let grant=1;let revoked=0;let normal=(identity~1)*(consent~1)*(grant~1)*(revoked~0);let start=(state~0)*(event~0)*normal;let keep=(state~1)*(event~1)*normal;let close=(state~1)*(event~2)*(identity~1)*(grant~1);let revoke=((state~0)+(state~1)~1)*(event~3)*(identity~1)*(grant~1);return (revoke?3:(close?2:((start+keep>0)?1:-1)));}
+# Mira executable native runtime control-plane seed.
+# Adapter supplies bounded scalar state and capability facts after HSE checks.
+# HSLL '~' is equality; multiplication composes boolean policy gates.
+# States: 0=new, 1=active, 2=closed, 3=revoked. Events: 0=start, 1=continue, 2=close, 3=revoke.
+fn main(){let identity_ok=1~1;let consent_ok=1~1;let grant_ok=1~1;let not_revoked=0~0;let normal=identity_ok*consent_ok*grant_ok*not_revoked;let is_new=0~0;let is_active=0~1;let start_event=0~0;let continue_event=0~1;let close_event=0~2;let revoke_event=0~3;let start=is_new*start_event*normal;let keep=is_active*continue_event*normal;let close=is_active*close_event*identity_ok*grant_ok;let revoke=(is_new+is_active)*revoke_event*identity_ok*grant_ok;return revoke?3:close?2:start+keep?1:-1;}
