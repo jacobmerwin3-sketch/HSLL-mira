@@ -1,26 +1,32 @@
 # Mira native runtime seed
 
-This directory contains executable HSLL programs and conformance drivers for the first bounded Mira control-plane runtime slice.
+This directory contains executable HSLL control-plane programs and conformance drivers for the first bounded Mira runtime slice.
 
-## Build target
+## Build target and verified CI
 
-Use the canonical HSLL private-RC Wasm compiler/VM from HSLL-OmniSphere's `feat/hsll-compiler-acceptance-integration` branch. The module has six functions, zero host imports, fixed one-page private memory, and sequential source ingestion.
+The tests use the pinned canonical HSLL private-RC Wasm artifact at `runtime/vendor/hsll-private-rc.wasm`. Its source blob SHA and upstream location are recorded in [vendor provenance](vendor/README.md). The module has six functions, zero host imports, fixed one-page private memory, and sequential source ingestion.
 
 Run from the Mira repository root:
 
 ```sh
-node runtime/tests/native-session-gate.mjs /path/to/hsll-private-rc.wasm
-node runtime/tests/mira-runtime-core.mjs /path/to/hsll-private-rc.wasm
+node runtime/tests/native-session-gate.mjs runtime/vendor/hsll-private-rc.wasm
+node runtime/tests/mira-runtime-core.mjs runtime/vendor/hsll-private-rc.wasm
 ```
+
+GitHub Actions run `51854512502` passed both tests on commit `024fd170146e0cde22be97810c5695b6ee85145e`:
+- `MIRA_NATIVE_SESSION_GATE 32 PASS`
+- `MIRA_RUNTIME_CORE_ASSERTIONS 102 PASS`
+
+The tests execute both folded and unfolded compiler paths. These are local Wasm conformance tests, not production or device tests.
 
 ## Executable control-plane capabilities
 
-- **Session lifecycle:** new, active, closed, and revoked states; start/continue require authenticated identity, consent, grant, and non-revocation; close and revoke have explicit transitions.
-- **Inference routing policy:** bounded modality classification and local-first/cloud-fallback selection, subject to policy permission.
+- **Session lifecycle:** new, active, closed, and revoked transitions. The HSLL gate composes authenticated identity, active consent, scoped grant, and non-revocation facts. State/event classification is currently supplied as canonical flags by the adapter.
+- **Inference routing policy:** local-first/cloud-fallback selection, subject to a policy permission flag. This chooses a route; it does not execute a model.
 - **Context budgeting:** caps requested context by policy budget and available capacity; consent and grant gates can reduce output to zero.
-- **Tool gate:** bounded tool identifier plus independent enablement, grant, and consent booleans.
+- **Tool gate:** independent enablement, grant, and consent checks before dispatch.
 
-The acceptance harness exercises folded and unfolded compilation across finite-domain cases. It is a deterministic control-plane policy engine, not an LLM.
+The HSLL subset currently supports bounded scalar expressions, local slots, arithmetic, comparisons, and conditional selection. The host-side JavaScript files are test harnesses only; they are not Mira's policy authority or product runtime.
 
 ## Trust boundary and honest completion status
 
