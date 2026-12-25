@@ -14,9 +14,7 @@ class MiraClientTest {
     }
     private val request = MiraRequest("conversation-1", listOf(MiraMessage(MiraMessage.Role.USER, "hello")), "synthetic-model")
 
-    @Test fun verifiedAdultCanEnterAdultEnvironment() {
-        MiraClient(backend).authorizeEnvironment(adult, MiraEnvironment.ADULT)
-    }
+    @Test fun verifiedAdultCanEnterAdultEnvironment() { MiraClient(backend).authorizeEnvironment(adult, MiraEnvironment.ADULT) }
     @Test fun minorAndUnknownAreDeniedFromAdultEnvironment() {
         val client = MiraClient(backend)
         assertThrows(MiraAccessDenied::class.java) { client.authorizeEnvironment(minor, MiraEnvironment.ADULT) }
@@ -35,20 +33,26 @@ class MiraClientTest {
         assertEquals("test-local", result.providerId)
         assertEquals("synthetic response", result.content)
     }
-    @Test fun toolRequiresExplicitScopeAndAdultEligibility() {
+    @Test fun toolRequiresVerifierIssuedBoundGrantAndAdultEligibility() {
         val tool = object : MiraTool {
             override val id = "export"
             override val requiredScope = "artifact:export"
+            override val requiredPurpose = "user-export"
             override val adultOnly = true
             override fun execute(payload: Map<String, String>) = mapOf("status" to "exported")
         }
-        val client = MiraClient(backend, tools = listOf(tool))
+        val grant = MiraGrant("g1", adult.subject, "export", "artifact:export", "user-export", 9999999999, "test-key", "c2ln")
+        val verifier = MiraGrantVerifier { candidate, principal, _, _ -> candidate == grant && principal == adult }
+        val client = MiraClient(backend, grantVerifier = verifier, tools = listOf(tool))
         assertThrows(MiraAccessDenied::class.java) {
-            client.invokeTool(adult, MiraEnvironment.ADULT, MiraToolCall("export", emptyMap(), emptySet()))
+            MiraClient(backend, tools = listOf(tool)).invokeTool(adult, MiraEnvironment.ADULT, MiraToolCall("export", emptyMap(), grant))
         }
-        assertEquals("exported", client.invokeTool(adult, MiraEnvironment.ADULT, MiraToolCall("export", emptyMap(), setOf("artifact:export")))["status"])
+        assertEquals("exported", client.invokeTool(adult, MiraEnvironment.ADULT, MiraToolCall("export", emptyMap(), grant))["status"])
         assertThrows(MiraAccessDenied::class.java) {
-            client.invokeTool(minor, MiraEnvironment.EDU, MiraToolCall("export", emptyMap(), setOf("artifact:export")))
+            client.invokeTool(minor, MiraEnvironment.EDU, MiraToolCall("export", emptyMap(), grant.copy(subject = minor.subject)))
+        }
+        assertThrows(MiraAccessDenied::class.java) {
+            client.invokeTool(adult, MiraEnvironment.ADULT, MiraToolCall("export", emptyMap(), grant.copy(scope = "admin")))
         }
     }
 }
