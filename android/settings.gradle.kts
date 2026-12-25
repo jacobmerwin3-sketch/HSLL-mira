@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Project7EarthMirror"
-include(":app")
+include(":app", ":mira-sdk")
