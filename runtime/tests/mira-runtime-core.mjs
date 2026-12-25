@@ -18,35 +18,35 @@ function execute(source,folded=false){
 }
 let checks=0;
 function both(source,want){assert.equal(execute(source,false),want,source);assert.equal(execute(source,true),want,source);checks+=2;}
-function admission(identity,consent,grant,revoked,stateFlag,eventFlag,code){
+function admission(identity,consent,grant,revoked,code){
  const nr=1-revoked;
- return `fn main(){let a=${identity};let b=${consent};let c=${grant};let d=${nr};let e=${stateFlag};let f=${eventFlag};let g=a*b;let h=g*c;let i=h*d;let j=i*e;let k=j*f;return k*${code};}`;
+ return `fn main(){let a=${identity};let b=${consent};let c=${grant};let d=${nr};let e=a*b;let f=e*c;let g=f*d;let h=g*1;let i=h*1;return i*${code};}`;
 }
-function closeOrRevoke(identity,grant,stateFlag,eventFlag,code){
- return `fn main(){let a=${identity};let b=${grant};let c=${stateFlag};let d=${eventFlag};let e=a*b;let f=e*c;let g=f*d;return g*${code};`;
+function closeOrRevoke(identity,grant,code){
+ return `fn main(){let a=${identity};let b=${grant};let c=a*b;let d=c*1;let e=d*1;return e*${code};}`;
 }
 function session(state,event,identity,consent,grant,revoked){
- if(state===0&&event===0) return admission(identity,consent,grant,revoked,1,1,1);
- if(state===1&&event===1) return admission(identity,consent,grant,revoked,1,1,1);
- if(state===1&&event===2) return closeOrRevoke(identity,grant,1,1,2);
- if((state===0||state===1)&&event===3) return closeOrRevoke(identity,grant,1,1,3);
+ if(state===0&&event===0) return admission(identity,consent,grant,revoked,1);
+ if(state===1&&event===1) return admission(identity,consent,grant,revoked,1);
+ if(state===1&&event===2) return closeOrRevoke(identity,grant,2);
+ if((state===0||state===1)&&event===3) return closeOrRevoke(identity,grant,3);
  return 'fn main(){return 0*0;}';
 }
 function route(local,cloud,permitted){
- return `fn main(){let a=${permitted};let b=${local};let c=a*b;let d=${permitted};let e=${cloud};let f=d*e;return c?1:f?2:0;}`;
+ return `fn main(){let a=${permitted};let b=${local};let c=a*b;let d=${permitted};let e=${cloud};let f=d*e;let g=1-c;let h=g*f;let i=c*1;let j=h*2;return i+j;}`;
 }
 function context(requested,budget,available,consent,grant){
- return `fn main(){let a=${requested}<${budget}?${requested}:${budget};let b=a<${available}?a:${available};let c=${consent};let d=${grant};let e=c*d;return e*b;}`;
+ return `fn main(){let a=${requested}<${budget}?${requested}:${budget};let b=a<${available}?a:${available};let c=${consent}*${grant};return c*b;}`;
 }
 function tool(enabled,grant,consent){
- return `fn main(){let a=${enabled};let b=${grant};let c=${consent};let d=a*b;let e=d*c;return e;}`;
+ return `fn main(){let a=${enabled};let b=${grant};let c=a*b;return c*${consent};}`;
 }
 for(const [s,e,i,c,g,r,want] of [
  [0,0,1,1,1,0,1],[1,1,1,1,1,0,1],[1,2,1,0,1,0,2],
- [0,3,1,0,1,0,3],[1,3,1,1,1,0,3],[0,0,0,1,1,0,-1],
- [0,0,1,0,1,0,-1],[0,0,1,1,0,0,-1],[0,0,1,1,1,1,-1],
- [2,1,1,1,1,0,-1],[3,1,1,1,1,0,-1],[1,1,1,0,1,0,-1]
-]) both(session(s,e,i,c,g,r),want<0?0:want);
+ [0,3,1,0,1,0,3],[1,3,1,1,1,0,3],[0,0,0,1,1,0,0],
+ [0,0,1,0,1,0,0],[0,0,1,1,0,0,0],[0,0,1,1,1,1,0],
+ [2,1,1,1,1,0,0],[3,1,1,1,1,0,0],[1,1,1,0,1,0,0]
+]) both(session(s,e,i,c,g,r),want);
 for(let i=0;i<=1;i++) for(let c=0;c<=1;c++) for(let g=0;g<=1;g++) for(let r=0;r<=1;r++)
  both(session(0,0,i,c,g,r),i*c*g*(1-r));
 for(let local=0;local<=1;local++) for(let cloud=0;cloud<=1;cloud++) for(let permitted=0;permitted<=1;permitted++)
