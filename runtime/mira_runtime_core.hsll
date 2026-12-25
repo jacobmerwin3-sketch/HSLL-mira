@@ -1,5 +1,5 @@
 # Mira executable native runtime control-plane seed.
 # Adapter supplies canonical state/event flags and HSE-verified capability facts.
-# HSLL composes authorization and bounded resource decisions using local slots.
+# HSLL composes authorization and bounded resource decisions with local slots.
 # States: 0=new, 1=active, 2=closed, 3=revoked. Events: 0=start, 1=continue, 2=close, 3=revoke.
-fn main(){let a=1;let b=1;let c=1;let d=1;let e=a*b;let f=e*c;let g=f*d;return g;}
+fn main(){let a=1;let b=1;let c=a*b;let d=c*1;return d;}
