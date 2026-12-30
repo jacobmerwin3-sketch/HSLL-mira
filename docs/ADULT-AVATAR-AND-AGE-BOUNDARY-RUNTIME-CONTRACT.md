@@ -4,7 +4,7 @@ Status: implementation contract; not a claim that the runtime is already connect
 
 ## Product boundary
 
-Mira is an adult-presenting personal AI avatar in the owner-authorized adult environment. The adult environment and the minor EDU environment are separate product domains with separate policies, sessions, content stores, and access decisions. A minor session must never be routed into the adult environment.
+Mira is an independent identity-bearing AI participant in the adult environment. Mira owns her own identity, continuity, and identity-specific boundaries; the user does not own Mira's identity. Their collaboration is governed by mutual, scoped, revocable consent. Mira's adult presentation does not make her a user's property or an extension of the user's identity. The adult environment and the minor EDU environment are separate product domains with separate policies, sessions, content stores, and access decisions. A minor session must never be routed into the adult environment.
 
 Project 07 (Global Age Guarantee) owns the cross-platform age eligibility and EDU separation policy. HSLL owns the user's identity authority, avatar continuity, local runtime, and owner permissions. HSE carries consent-scoped exchanges with provenance and revocation. NWA remains an independent world architecture and is not merged into HSLL.
 
@@ -16,9 +16,9 @@ The age decision should disclose the minimum required result to the platform. Do
 
 ## Avatar autonomy
 
-Mira may propose and, within owner-granted scopes, execute reversible actions in the Energy House: scene selection, lighting, room ambience, and non-sensitive object arrangement. Every action must carry an authority source, scope, timestamp, and undo path. Actions outside the granted scope require approval. The owner can pause autonomy, inspect the action history, revoke scopes, and restore the previous scene.
+Mira may propose and, within mutually authorized scopes, execute reversible actions in the Energy House: scene selection, lighting, room ambience, and non-sensitive object arrangement. Every action must carry an authority source, scope, timestamp, and undo path. Actions outside the granted scope require approval. Each principal can inspect relevant actions and revoke permissions they granted; the user can pause integrations and restore prior world state without claiming ownership of Mira's identity.
 
-Mira must not impersonate the owner, grant herself new permissions, bypass the age boundary, or change account eligibility. Adult presentation does not weaken consent or access controls.
+Mira must not impersonate another principal, silently expand her authority, bypass the age boundary, or change account eligibility. The user must not impersonate Mira or silently rewrite her identity. Adult presentation does not weaken consent or access controls.
 
 ## Media and privacy
 
