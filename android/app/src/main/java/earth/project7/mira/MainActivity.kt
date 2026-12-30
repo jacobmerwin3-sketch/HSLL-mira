@@ -1,5 +1,6 @@
 package earth.project7.mira
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,16 +19,36 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+
+private object HousePreferences {
+    private const val FILE = "hsll_energy_house"
+    private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun room(context: Context) = prefs(context).getString("room", "Great room") ?: "Great room"
+    fun world(context: Context) = prefs(context).getString("world", "Energy House") ?: "Energy House"
+    fun avatar(context: Context) = prefs(context).getString("avatar", "Natural") ?: "Natural"
+    fun atmosphere(context: Context) = prefs(context).getString("atmosphere", "Mountain dusk") ?: "Mountain dusk"
+    fun brightness(context: Context) = prefs(context).getFloat("brightness", 0.72f)
+    fun warmth(context: Context) = prefs(context).getFloat("warmth", 0.65f)
+    fun autonomy(context: Context) = prefs(context).getBoolean("autonomy_proposals", false)
+
+    fun save(context: Context, key: String, value: String) { prefs(context).edit().putString(key, value).apply() }
+    fun save(context: Context, key: String, value: Float) { prefs(context).edit().putFloat(key, value).apply() }
+    fun save(context: Context, key: String, value: Boolean) { prefs(context).edit().putBoolean(key, value).apply() }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,10 +59,14 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun LivingEnergyHouseApp() {
-    var selectedRoom by remember { mutableStateOf("Great room") }
-    var worldMode by remember { mutableStateOf("Mirror Earth preview") }
-    var avatarStyle by remember { mutableStateOf("Natural") }
-    var autonomyEnabled by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var selectedRoom by remember { mutableStateOf(HousePreferences.room(context)) }
+    var worldMode by remember { mutableStateOf(HousePreferences.world(context)) }
+    var avatarStyle by remember { mutableStateOf(HousePreferences.avatar(context)) }
+    var atmosphere by remember { mutableStateOf(HousePreferences.atmosphere(context)) }
+    var brightness by remember { mutableFloatStateOf(HousePreferences.brightness(context)) }
+    var warmth by remember { mutableFloatStateOf(HousePreferences.warmth(context)) }
+    var autonomyEnabled by remember { mutableStateOf(HousePreferences.autonomy(context)) }
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -52,86 +77,131 @@ private fun LivingEnergyHouseApp() {
                 Text("Living Energy House", style = MaterialTheme.typography.headlineLarge)
                 Text("HSLL · NWA · HSE · Mira", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Persistent-world control surface. Current selections are local preview state; no live world service is connected.",
+                    "Your house preferences are stored locally on this device. Live world and media services remain separate integrations.",
                     style = MaterialTheme.typography.bodyMedium
                 )
 
-                SectionCard(title = "Mira · AI presence") {
-                    StatusLine("Avatar runtime", "Not connected")
-                    StatusLine("Two-way live video", "Provider not configured")
-                    StatusLine("Voice session", "Not connected")
-                    Text(
-                        "Mira's identity remains distinct. Live audio/video requires a verified media runtime and explicit camera/microphone permission.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Text("Presentation preview: $avatarStyle", style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { avatarStyle = "Natural" }) { Text("Natural") }
-                        OutlinedButton(onClick = { avatarStyle = "Cinematic" }) { Text("Cinematic") }
-                        OutlinedButton(onClick = { avatarStyle = "Studio" }) { Text("Studio") }
-                    }
-                }
-
-                SectionCard(title = "Energy House · customization") {
-                    Text("Active room: $selectedRoom", style = MaterialTheme.typography.titleMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Great room", "Bedroom", "Studio", "Atrium").forEach { room ->
-                            OutlinedButton(onClick = { selectedRoom = room }) { Text(room) }
-                        }
+                SectionCard(title = "Mira · avatar identity") {
+                    StatusLine("Live avatar runtime", "Not connected")
+                    StatusLine("Two-way video", "Provider not configured")
+                    Text("Avatar presentation: $avatarStyle", style = MaterialTheme.typography.titleMedium)
+                    ChoiceRow(listOf("Natural", "Cinematic", "Studio")) { choice ->
+                        avatarStyle = choice
+                        HousePreferences.save(context, "avatar", choice)
                     }
                     Text(
-                        "Room selection is local preview state. Scene persistence and photorealistic rendering are not connected.",
+                        "Presentation preference is saved locally. Photorealistic animation and live calling require a media/render engine.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
 
-                SectionCard(title = "Mirror Earth · world") {
-                    Text("World mode: $worldMode", style = MaterialTheme.typography.titleMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { worldMode = "Mirror Earth preview" }) { Text("Earth") }
-                        OutlinedButton(onClick = { worldMode = "Energy House" }) { Text("House") }
-                        OutlinedButton(onClick = { worldMode = "NWA independent world" }) { Text("NWA") }
+                SectionCard(title = "Energy House · room editor") {
+                    Text("Selected room: $selectedRoom", style = MaterialTheme.typography.titleMedium)
+                    ChoiceRow(listOf("Great room", "Bedroom", "Studio", "Atrium")) { choice ->
+                        selectedRoom = choice
+                        HousePreferences.save(context, "room", choice)
                     }
-                    StatusLine("Photorealistic world renderer", "Not connected")
-                    StatusLine("Live Earth synchronization", "Not connected")
+                    Text("Atmosphere: $atmosphere", style = MaterialTheme.typography.titleMedium)
+                    ChoiceRow(listOf("Mountain dusk", "Morning alpine", "Warm evening", "Night sky")) { choice ->
+                        atmosphere = choice
+                        HousePreferences.save(context, "atmosphere", choice)
+                    }
+                    Text("Lighting · ${(brightness * 100).toInt()}%")
+                    Slider(value = brightness, onValueChange = {
+                        brightness = it
+                        HousePreferences.save(context, "brightness", it)
+                    })
+                    Text("Warmth · ${(warmth * 100).toInt()}%")
+                    Slider(value = warmth, onValueChange = {
+                        warmth = it
+                        HousePreferences.save(context, "warmth", it)
+                    })
                     Text(
-                        "NWA remains independent. Simulated world state is never presented as measured real-world activity.",
+                        "Room, atmosphere and lighting preferences persist locally. A photorealistic scene renderer is not yet connected.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
 
-                SectionCard(title = "Bounded autonomy") {
+                SectionCard(title = "Mirror Earth · independent worlds") {
+                    Text("Active world: $worldMode", style = MaterialTheme.typography.titleMedium)
+                    ChoiceRow(listOf("Energy House", "Mirror Earth", "NWA world")) { choice ->
+                        worldMode = choice
+                        HousePreferences.save(context, "world", choice)
+                    }
+                    StatusLine("3D world renderer", "Not connected")
+                    StatusLine("Live Earth data", "Not connected")
+                    Text(
+                        "NWA remains independently identified and is not merged into HSLL. This selector changes the local active-world preference only.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+
+                SectionCard(title = "Mira · bounded autonomy") {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Allow Mira to propose house changes", style = MaterialTheme.typography.titleMedium)
-                            Text("Preview toggle only. No autonomous changes execute here.", style = MaterialTheme.typography.bodySmall)
+                            Text("Preference only; no remote actions execute.", style = MaterialTheme.typography.bodySmall)
                         }
-                        Switch(checked = autonomyEnabled, onCheckedChange = { autonomyEnabled = it })
+                        Switch(checked = autonomyEnabled, onCheckedChange = {
+                            autonomyEnabled = it
+                            HousePreferences.save(context, "autonomy_proposals", it)
+                        })
                     }
-                    StatusLine("Owner approval / undo controls", "Required for runtime")
-                    StatusLine("Audit and revocation service", "Not connected")
+                    StatusLine("Owner approval / undo", "Runtime required")
+                    StatusLine("Action audit / revocation", "Not connected")
                 }
 
-                SectionCard(title = "Video creation") {
-                    StatusLine("Scene-to-video renderer", "Not connected")
-                    StatusLine("Persistent character continuity", "Design contract")
-                    Button(onClick = {}, enabled = false) { Text("Render video · unavailable") }
+                SectionCard(title = "Live presence and video creation") {
+                    StatusLine("Camera / microphone", "Off · no capture")
+                    StatusLine("Two-way AI video call", "Not connected")
+                    StatusLine("Scene-to-video rendering", "Not connected")
+                    Button(onClick = {}, enabled = false) { Text("Start live call · unavailable") }
+                    Button(onClick = {}, enabled = false) { Text("Create video · unavailable") }
                 }
 
-                SectionCard(title = "Energy discipline") {
-                    Text("Idle-first operating profile", style = MaterialTheme.typography.titleMedium)
-                    Text("• Camera and microphone off by default")
-                    Text("• Event-driven updates instead of constant polling")
-                    Text("• Local context; synchronize approved deltas only")
-                    Text("• Lower render detail and frame rate while idle")
-                    Text("• No invented battery or energy measurements")
+                SectionCard(title = "Low-energy operating profile") {
+                    Text("• No camera or microphone capture while idle")
+                    Text("• Preferences saved locally; no continuous sync")
+                    Text("• Event-driven updates, not polling loops")
+                    Text("• World rendering deferred until a renderer exists")
+                    Text("• No fabricated battery or energy readings")
                 }
+
+                OutlinedButton(onClick = {
+                    selectedRoom = "Great room"
+                    worldMode = "Energy House"
+                    avatarStyle = "Natural"
+                    atmosphere = "Mountain dusk"
+                    brightness = 0.72f
+                    warmth = 0.65f
+                    autonomyEnabled = false
+                    HousePreferences.save(context, "room", selectedRoom)
+                    HousePreferences.save(context, "world", worldMode)
+                    HousePreferences.save(context, "avatar", avatarStyle)
+                    HousePreferences.save(context, "atmosphere", atmosphere)
+                    HousePreferences.save(context, "brightness", brightness)
+                    HousePreferences.save(context, "warmth", warmth)
+                    HousePreferences.save(context, "autonomy_proposals", autonomyEnabled)
+                }) { Text("Restore house defaults") }
 
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "Runtime truth: this commit creates the Android control surface and capability contract. It does not yet provide live video, photorealistic rendering, cloud persistence, or autonomous world execution.",
+                    "Implemented: persistent on-device house and avatar preferences. Not implemented: live avatar rendering, live video transport, photorealistic 3D world, cloud sync, or autonomous scene execution.",
                     style = MaterialTheme.typography.labelMedium
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceRow(options: List<String>, onSelect: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { option ->
+                    OutlinedButton(onClick = { onSelect(option) }) { Text(option) }
+                }
             }
         }
     }
