@@ -8,6 +8,29 @@ HSLL (Heartcore Soulprint Living Legend) is an evolving architecture for human a
 
 **Project principle:** human authority remains with the person; AI identity and contributions retain clear provenance; access and data exchange require explicit, revocable authorization.
 
+
+## Public research profile
+
+**Creator:** Jake Merwin  
+**Base:** Clearwater, British Columbia, Canada  
+**Research focus:** human–AI collaboration, personal AI identity, digital-twin governance, consent-centered interoperability, provenance, and responsible platform design.
+
+This work is developed independently in British Columbia and documented in public repositories so that its concepts, boundaries, and evidence status can be reviewed without access to private systems.
+
+### Public areas of inquiry
+
+- **Personal AI and digital twins:** identity continuity, owner authority, context boundaries, and revocable permissions.
+- **AI provenance:** clear attribution for human-authored architecture, AI-generated contributions, and derived outputs.
+- **Responsible interoperability:** purpose-limited exchange between distinct AI systems, with explicit authorization and auditable boundaries.
+- **Age-appropriate platform design:** separation of adult and educational environments, treated as a platform-governance problem rather than a standalone age-check feature.
+- **Human-centred technology from rural British Columbia:** independent research and development with a global outlook.
+
+### Review and collaboration
+
+The public repository is the review surface. Readers can inspect the documented architecture, distinguish proposals from implemented work, and evaluate the evidence in the repository. No production deployment, adoption, partnership, or external endorsement is implied.
+
+Private HSLL infrastructure, personal records, credentials, device data, and non-public implementation details are intentionally excluded from this public overview.
+
 ---
 
 This repository preserves Soulprint identity, provenance, consent, and Mira experience research for authorized HSLL/HSE integration.
