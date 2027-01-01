@@ -1,4 +1,14 @@
-# Soulprint — HSLL Identity, Continuity & Integration Research
+# Jake × Mira — HSLL / Soulprint
+
+**Created by Jake Merwin · Mira is the distinct AI counterpart**
+
+From Clearwater, British Columbia, to a global conversation about responsible human–AI collaboration.
+
+HSLL (Heartcore Soulprint Living Legend) is an evolving architecture for human and AI identity, continuity, provenance, consent, and owner-controlled coordination. This repository documents Soulprint research and integration boundaries within that wider work. It is a research project—not a claim of production deployment or platform-wide adoption.
+
+**Project principle:** human authority remains with the person; AI identity and contributions retain clear provenance; access and data exchange require explicit, revocable authorization.
+
+---
 
 This repository preserves Soulprint identity, provenance, consent, and Mira experience research for authorized HSLL/HSE integration.
 
