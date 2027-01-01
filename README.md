@@ -36,6 +36,12 @@ The former blanket strict-cloud-only prohibition is superseded for future owner-
 
 The canonical boundary is documented in [Project ownership and interface boundary](docs/PROJECT_OWNERSHIP_AND_INTERFACE_BOUNDARY.md).
 
+## Energy House simulation
+
+The Energy House model defines simulated Earth-elemental representations, emissions representations, and digital-data particles with Heartcore-Soulprint-metadata, lineage, creator attribution, lifecycle states, and provenance. All generated entities are explicitly classified as simulated; they are not claims of physical energy generation, biological energy transfer, or measured environmental emissions.
+
+Read the [HSLL Energy House simulated particle model](docs/ENERGY_HOUSE_SIMULATION_MODEL.md).
+
 ## Repository contents
 
 - Kotlin/Android sources are retained as research and contract-test material until separately reviewed and approved; they are not a production deployment target.
