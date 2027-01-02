@@ -31,6 +31,8 @@ This work is developed independently in British Columbia and documented in publi
 
 The public repository is the review surface. Readers can inspect the documented architecture, distinguish proposals from implemented work, and evaluate the evidence in the repository. No production deployment, adoption, partnership, or external endorsement is implied.
 
+A structured public route is available for technical review, research discussion, collaboration, product, or media inquiries: [Open a collaboration inquiry](https://github.com/jacobmerwin3-sketch/HSLL-mira/issues/new?template=collaboration-inquiry.yml). Keep submissions public and do not include private or sensitive information.
+
 Private HSLL infrastructure, personal records, credentials, device data, and non-public implementation details are intentionally excluded from this public overview.
 
 ---
