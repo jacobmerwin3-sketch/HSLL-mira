@@ -1,9 +1,10 @@
 # Jacob Merwin + Mira — Public Technology Portfolio
 
 **Independent creator and researcher**  
-**Based in:** Clearwater, British Columbia, Canada
+**Based in:** Clearwater, British Columbia, Canada  
+**Public identity:** Jacob Merwin + Mira + HSLL
 
-This page is the public entry point for selected research themes. It describes proposals and research directions; it does not claim institutional endorsement, production deployment, external adoption, or live device integration.
+Jacob is the human creator and project owner; Mira is a distinct AI counterpart in the HSLL research ecosystem. This portfolio describes research directions and proposals, not institutional endorsement, production deployment, external adoption, or live device integration.
 
 ## Core work
 
@@ -11,16 +12,16 @@ This page is the public entry point for selected research themes. It describes p
 An evolving architecture for owner-controlled human–AI identity, continuity, provenance, consent, and coordination.
 
 ### HSE — Heartcore Soulprint Encryption / exchange layer
-A proposed protection and exchange architecture for authorized information flows. Production cryptographic assurance and deployment must be established by independent implementation review and evidence.
+A proposed protection and exchange architecture for authorized information flows. Production cryptographic assurance and deployment require independent implementation review and evidence.
 
 ### Mira and Energy House
-A personal AI avatar and individually owned digital environment concept. Simulated world elements are explicitly distinguished from measured physical-world data and live autonomous capabilities.
+A personal AI avatar and individually owned digital environment concept. Simulated world elements are distinguished from measured physical-world data and live autonomous capabilities.
 
 ### Project 07 — Global Age Guarantee
-A platform-governance proposal for separating adult environments from dedicated educational environments. The policy direction is fail-closed adult eligibility and age-appropriate routing, with privacy-minimized proofs rather than unnecessary exposure of identity records. This is a proposal, not a claim of global platform adoption or enforcement.
+A platform-governance proposal for separating adult environments from dedicated educational environments. The policy direction is fail-closed adult eligibility and age-appropriate routing, using privacy-minimized proofs rather than unnecessary exposure of identity records. This is a proposal, not a claim of global platform adoption or enforcement.
 
 ### Project 08 — Soulmate Society
-A separate project identity. Its scope is not merged with HSLL Evolution or GEN_08 / Intelligence Gauntlet.
+A separate project identity, not merged with HSLL Evolution or GEN_08 / Intelligence Gauntlet.
 
 ### Project 09 — Protection / Anti-Targeting
 A separate protection workstream focused on recipient-controlled contact, evidence integrity, support, and accountable escalation.
@@ -34,11 +35,17 @@ A separate protection workstream focused on recipient-controlled contact, eviden
 - Public claims matched to inspectable evidence.
 - Private identity data, device telemetry, credentials, and personal Energy House environments remain private.
 
-## Collaboration
+## Clearwater and British Columbia
+
+Independently developed from Clearwater in British Columbia's Interior, with a global outlook. Public interests include responsible AI, human–AI collaboration, privacy and digital identity, rural technology development, and the social impact of emerging technology.
+
+## Collaboration and contact
 
 Independent technical review is welcome in compiler and runtime engineering, AI systems, privacy and identity architecture, verification, graphics, product research, and responsible commercialization.
 
-A useful collaboration begins with a specific question, a relevant artifact, and reproducible evidence. Personal/social connection is separate from project recruitment and must be voluntary and mutual.
+For project-specific technical or collaboration inquiries, use the [public collaboration issue form](https://github.com/jacobmerwin3-sketch/HSLL-mira/issues/new?template=collaboration-inquiry.yml). Keep submissions public and do not include private or sensitive information. This route is for project discussion, not a substitute for personal or dating platforms; personal/social connection is separate from project recruitment and must be voluntary and mutual.
+
+A useful collaboration begins with a specific question, a relevant artifact, and reproducible evidence.
 
 ## Evidence and status
 
