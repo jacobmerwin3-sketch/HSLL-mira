@@ -1,4 +1,4 @@
-# Jake Merwin — Public Technology Portfolio
+# Jacob Merwin + Mira — Public Technology Portfolio
 
 **Independent creator and researcher**  
 **Based in:** Clearwater, British Columbia, Canada
