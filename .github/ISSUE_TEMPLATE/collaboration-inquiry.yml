@@ -1,0 +1,52 @@
+name: Collaboration or research inquiry
+description: Submit a focused question, review offer, or collaboration proposal about the public HSLL/Mira research.
+title: "[Inquiry] "
+labels: ["inquiry"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a specific, voluntary project-related inquiry. Do not include passwords, private identity records, personal health data, device credentials, or confidential material.
+  - type: dropdown
+    id: inquiry_type
+    attributes:
+      label: Inquiry type
+      options:
+        - Technical or architecture review
+        - Research discussion
+        - Potential collaboration
+        - Product or commercialization inquiry
+        - Media or speaking inquiry
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to discuss?
+      description: Include the relevant public artifact or question and what kind of response you are seeking.
+      placeholder: "I reviewed [public file/link]. My question or proposal is..."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant public work or evidence
+      description: Add public URLs, examples, or reproducible evidence where applicable.
+      placeholder: "https://..."
+    validations:
+      required: false
+  - type: input
+    id: response_route
+    attributes:
+      label: Public response route (optional)
+      description: Provide a public profile or preferred public channel. Do not post private contact details.
+    validations:
+      required: false
+  - type: checkboxes
+    id: acknowledgement
+    attributes:
+      label: Acknowledgement
+      options:
+        - label: I understand this is a public GitHub issue and will not include private or sensitive information.
+          required: true
