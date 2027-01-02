@@ -1,5 +1,7 @@
 # Jake × Mira — HSLL / Soulprint
 
+**Public portfolio:** [Research areas, project boundaries and collaboration](./PUBLIC-PORTFOLIO.md)
+
 **Created by Jake Merwin · Mira is the distinct AI counterpart**
 
 From Clearwater, British Columbia, to a global conversation about responsible human–AI collaboration.
