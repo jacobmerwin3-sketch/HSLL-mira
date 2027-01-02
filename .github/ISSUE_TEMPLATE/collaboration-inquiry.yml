@@ -1,7 +1,7 @@
 name: Collaboration or research inquiry
 description: Submit a focused question, review offer, or collaboration proposal about the public HSLL/Mira research.
 title: "[Inquiry] "
-labels: ["inquiry"]
+labels: ["question"]
 body:
   - type: markdown
     attributes:
